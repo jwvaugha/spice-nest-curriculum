@@ -53,7 +53,7 @@ export default function Home() {
   const { isViewed, lastVisited } = useViewedChapters();
   const { sequentialMode } = useSequentialMode();
   // Resumes from the most recently visited chapter -- see getResumeTarget
-  // in moduleData.js (shared with HomeModuleStack's "This Module").
+  // in moduleData.js.
   const nextUp = getResumeTarget(isViewed, lastVisited, sequentialMode);
   // "Dive Back In" as soon as the learner has opened any chapter, not only
   // once one's been fully read -- resuming a half-read chapter is exactly
@@ -658,10 +658,8 @@ export default function Home() {
               </Box>
             </Box>
 
-            {/* Divider, then the full module stack (Up Next, then
-                Completed) -- replaced the old dimmed "Coming Up" teaser per
-                direct user direction. See HomeModuleStack.jsx for the
-                grouping and the sequential-mode locked-group behavior. */}
+            {/* Divider, then every module in curriculum order (see
+                HomeModuleStack.jsx). */}
             <Divider sx={{ my: 5 }} />
             <HomeModuleStack />
           </>

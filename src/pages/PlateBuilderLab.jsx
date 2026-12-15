@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import Sidebar from '../components/Sidebar';
 import DashboardBackLink from '../components/DashboardBackLink';
@@ -7,9 +7,10 @@ import { useViewedChapters } from '../hooks/useViewedChapters';
 import { useSettledWidth } from '../hooks/useSettledWidth';
 import { HEADER_HEIGHT, BACKLINK_HEIGHT, HERO_WIDTH, RESIZE_TRANSITION, getContentPaddingX } from '../layoutConstants';
 import PlateBuilderIntro from '../plate-builder/PlateBuilderIntro';
-import PlateBuilderGame from '../plate-builder/PlateBuilderGame';
+import PlateBuilderGame, { GameNavBand } from '../plate-builder/PlateBuilderGame';
+import { ChallengeIntroDialog, DisclaimerDialog } from '../plate-builder/ChallengeDialogs';
 import ResultsSheet from '../plate-builder/ResultsSheet';
-import { ALL_CHALLENGES, plateTotals } from '../plate-builder/plateBuilderData';
+import { GAME_CHALLENGES as ALL_CHALLENGES, plateTotals } from '../plate-builder/plateBuilderData';
 
 // Plate Builder (Module 1 interactive), Figma "Approach D, refined"
 // (node 3825:36759 on the Plate-Builder Game Workspace page).
@@ -39,6 +40,15 @@ export default function PlateBuilderLab() {
   const [plate, setPlate] = useState({});
   const [completed, setCompleted] = useState(() => new Set());
   const [showResults, setShowResults] = useState(false);
+  // Before each challenge: its intro dialog; before the very first one, then
+  // the "Before you play" disclaimer (once per visit); 'brief' is the intro
+  // reopened from the title's info button. 'intro' | 'brief' | 'disclaimer' | null
+  const [dialog, setDialog] = useState(null);
+  const [disclaimerSeen, setDisclaimerSeen] = useState(false);
+  // Which way the brief was last opened; kept after it closes so its button
+  // label doesn't flip during the fade-out.
+  const [briefReopened, setBriefReopened] = useState(false);
+  const panelRef = useRef(null);
   const levelFoods = ALL_CHALLENGES[index].level.foods;
   const totals = useMemo(() => plateTotals(plate, levelFoods), [plate, levelFoods]);
 
@@ -56,8 +66,13 @@ export default function PlateBuilderLab() {
     setPlate({});
     setShowResults(false);
     setScreen('game');
+    setDialog('intro');
+    setBriefReopened(false);
     scrollTop();
   };
+  const go = () => setDialog(dialog === 'brief' || disclaimerSeen ? null : 'disclaimer');
+  const accept = () => { setDisclaimerSeen(true); setDialog(null); };
+  const exit = () => { setShowResults(false); setDialog(null); setScreen('intro'); scrollTop(); };
   const submit = () => {
     setCompleted((s) => new Set(s).add(ALL_CHALLENGES[index].id));
     setShowResults(true);
@@ -81,7 +96,16 @@ export default function PlateBuilderLab() {
       <Box sx={{ display: 'flex', height: `calc(100vh - ${HEADER_HEIGHT + BACKLINK_HEIGHT}px)` }}>
         <Sidebar moduleNumber={1} moduleTitle="Foundations of Nutrition" items={sidebarItems} />
 
-        <Box sx={{ position: 'relative', flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+        <Box ref={panelRef} sx={{ position: 'relative', flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+          {screen === 'game' && (
+            <GameNavBand
+              challenge={ALL_CHALLENGES[index]}
+              completed={completed}
+              onExit={exit}
+              width={settledWidth ? Math.min(settledWidth, HERO_WIDTH) : '100%'}
+              padX={padX}
+            />
+          )}
           <Box ref={paneRef} sx={{ flex: 1, overflowY: 'auto', overflowX: 'hidden' }}>
             <Box
               sx={{
@@ -101,16 +125,22 @@ export default function PlateBuilderLab() {
                 <PlateBuilderGame
                   key={index}
                   index={index}
-                  completed={completed}
                   plate={plate}
                   setPlate={setPlate}
                   onSubmit={submit}
+                  onShowBrief={() => { setBriefReopened(true); setDialog('brief'); }}
                   contentWidth={contentWidth}
                 />
               )}
             </Box>
           </Box>
 
+          {screen === 'game' && (
+            <>
+              <ChallengeIntroDialog open={dialog === 'intro' || dialog === 'brief'} reopened={briefReopened} challenge={ALL_CHALLENGES[index]} container={() => panelRef.current} onGo={go} />
+              <DisclaimerDialog open={dialog === 'disclaimer'} container={() => panelRef.current} onAccept={accept} />
+            </>
+          )}
           {screen === 'game' && (
             <ResultsSheet
               open={showResults}

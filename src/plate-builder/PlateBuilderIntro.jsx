@@ -10,7 +10,10 @@ import NumberedListItem from '../components/NumberedListItem';
 import { spiceTokens } from '../theme';
 import PlateView from './PlateView';
 import { FoodArt } from './FoodTray';
-import { ALL_CHALLENGES, LEVELS, LEVEL_1_FOODS, GAME_DISCLAIMER } from './plateBuilderData';
+import { GAME_CHALLENGES as ALL_CHALLENGES, LEVELS, LEVEL_1_FOODS } from './plateBuilderData';
+
+// Level 2 is deferred to its own page (user, 2026-12-15): this game is Level 1.
+const LEVEL = LEVELS[0];
 
 const BORDER_LIGHT = '#e9dbc6';
 // The D0 hero plate: salmon, two broccoli, quinoa and avocado (Level 1's
@@ -26,26 +29,15 @@ function ReviewFlag() {
         Test build · Content under review
       </Typography>
       <Typography sx={{ fontSize: '0.8125rem', color: '#924511' }}>
-        This page isn't linked from anywhere in the app. Level 1&apos;s scenarios come from the team&apos;s scenario
-        document, with foods from USDA FoodData Central. Level 2&apos;s foods and challenges come from the Figma Make
-        prototype. None of it has been reviewed by a registered dietitian yet. Colored shapes stand in for the food art.
+        This page isn&apos;t linked from anywhere in the app. The scenarios come from the team&apos;s scenario
+        document, with foods from USDA FoodData Central. None of it has been reviewed by a registered dietitian yet.
       </Typography>
     </Box>
   );
 }
 
-// The scenario doc's "General Disclaimer (Display Before Gameplay)",
-// shown above the Start button so it's read before the first challenge.
-function Disclaimer() {
-  return (
-    <Box sx={{ border: '1px solid', borderColor: BORDER_LIGHT, borderRadius: 2, bgcolor: spiceTokens.neutralA[25], p: 2 }}>
-      <Typography variant="h6" component="p" sx={{ fontSize: '0.75rem', color: 'text.secondary', mb: 0.75 }}>
-        Before you play
-      </Typography>
-      <Typography variant="body2">{GAME_DISCLAIMER}</Typography>
-    </Box>
-  );
-}
+// The "Before you play" disclaimer is a dialog after the first challenge's
+// intro (ChallengeDialogs.jsx), not part of this page (user, 2026-12-15).
 
 // `index` is into ALL_CHALLENGES; the card label uses the in-level number.
 function ChallengeCard({ challenge, index, state, onStart }) {
@@ -92,8 +84,7 @@ function ChallengeCard({ challenge, index, state, onStart }) {
 }
 
 // D0: the intro before the first challenge. A challenge unlocks once the
-// one before it has been submitted, across levels (Level 2 opens after
-// Level 1's last challenge).
+// one before it has been submitted.
 export default function PlateBuilderIntro({ completed, onStart, stacked }) {
   const nextIndex = ALL_CHALLENGES.findIndex((c) => !completed.has(c.id));
   const allDone = nextIndex === -1;
@@ -110,19 +101,18 @@ export default function PlateBuilderIntro({ completed, onStart, stacked }) {
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 6, flexDirection: stacked ? 'column-reverse' : 'row', pb: 4 }}>
         <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}>
           <Typography variant="h6" component="p" sx={{ color: spiceTokens.orange[900] }}>Interactive · Module 1</Typography>
-          <Typography variant="h1">Plate Builder</Typography>
+          <Typography variant="h1">Plate Builder Game</Typography>
           <Typography variant="body1">
             Build a meal one food at a time and see how it measures up. Each challenge sets a different goal, like an
-            energizing breakfast or a plate that helps keep blood sugar steady. Your plate&apos;s nutrition updates as you
+            energizing breakfast or a balanced dinner after a busy day. Your plate&apos;s nutrition updates as you
             go, using the same numbers you&apos;ll find on a Nutrition Facts label.
           </Typography>
           <Chip
             size="small"
             variant="outlined"
-            label={`${LEVELS.length} levels · ${ALL_CHALLENGES.length} challenges`}
+            label={`Level ${LEVEL.number} · ${ALL_CHALLENGES.length} challenges`}
             sx={{ borderColor: BORDER_LIGHT, fontSize: '0.8125rem' }}
           />
-          <Disclaimer />
           <Button variant="contained" size="large" disableElevation onClick={() => onStart(allDone ? 0 : nextIndex)}>
             {allDone ? 'Play Again' : `Start Level ${next.level.number}, Challenge ${next.levelIndex + 1}`}
           </Button>
@@ -146,18 +136,12 @@ export default function PlateBuilderIntro({ completed, onStart, stacked }) {
         </NumberedList>
       </Section>
 
-      {LEVELS.map((level) => (
-        <Box key={level.id}>
-          <SectionDivider />
-          <Section id={level.id} title={`Level ${level.number}: ${level.name}`}>
-            <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-              {ALL_CHALLENGES.map((c, i) =>
-                c.level === level ? <ChallengeCard key={c.id} challenge={c} index={i} state={stateFor(i)} onStart={onStart} /> : null,
-              )}
-            </Box>
-          </Section>
+      <SectionDivider />
+      <Section id={LEVEL.id} title={`Level ${LEVEL.number}: ${LEVEL.name}`}>
+        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+          {ALL_CHALLENGES.map((c, i) => <ChallengeCard key={c.id} challenge={c} index={i} state={stateFor(i)} onStart={onStart} />)}
         </Box>
-      ))}
+      </Section>
     </>
   );
 }

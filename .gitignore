@@ -26,3 +26,6 @@ dist-ssr
 # Adobe Stock reference art for the hand figures: licensed source files, never commit
 scripts/hand-viz/references v2/
 scripts/hand-viz/refstyle/cache/
+
+# Raw export of the licensed food icon set (Figma 3891:17187). Only finished derivative icons in src/assets/plate-builder/foods/ ship.
+scripts/plate-builder-art/source/

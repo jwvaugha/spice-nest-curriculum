@@ -285,6 +285,16 @@ export const LEVEL_1_NUTRIENTS = [
 export const GAME_DISCLAIMER =
   'The nutritional goals in this game are designed for educational purposes and do not represent personalized dietary recommendations. Individual calorie and nutrient needs vary depending on factors such as age, activity level, and overall health. A meal that does not meet these specific game targets can still be part of a healthy diet. Consult a healthcare professional or registered dietitian for personalized nutrition guidance.';
 
+// The same words split into paragraphs for the "Before you play..." dialog
+// (user, 2026-12-15): what the goals are, why yours may differ, who to ask.
+// Split at sentence ends only, so the text stays verbatim.
+const DISCLAIMER_SENTENCES = GAME_DISCLAIMER.match(/[^.]+\./g).map((t) => t.trim());
+export const GAME_DISCLAIMER_PARAGRAPHS = [
+  DISCLAIMER_SENTENCES.slice(0, 1).join(' '),
+  DISCLAIMER_SENTENCES.slice(1, 3).join(' '),
+  DISCLAIMER_SENTENCES.slice(3).join(' '),
+];
+
 // The Make prototype shuffles 3 of these 4 conditions per game. The Figma
 // design (Approach D refined, D0 intro) fixes the three challenges and their
 // order: Type 2 Diabetes, Heart Health, Weight Management. The Make's 4th
@@ -393,6 +403,12 @@ export const ALL_CHALLENGES = LEVELS.flatMap((level) =>
   level.challenges.map((challenge, i) => ({ ...challenge, level, levelIndex: i })),
 );
 
+// The challenges this game plays: Level 1 only. Level 2 (Health Conditions)
+// is deferred to its own page (user, 2026-12-15), so it isn't shown or
+// teased here; its data stays above for that page. Level 1 comes first in
+// ALL_CHALLENGES, so these indexes are the same in both lists.
+export const GAME_CHALLENGES = ALL_CHALLENGES.filter((c) => c.level.number === 1);
+
 // FDA Daily Values used by Game/Plate Nutrition Label (from the Figma
 // annotation "The plate's Nutrition Facts"). Total sugars has no DV.
 export const DAILY_VALUES = { fat: 78, sodium: 2300, carbs: 275, fiber: 28, protein: 50 };
@@ -489,7 +505,4 @@ export function formatTarget({ min, max, lessThan }, unit) {
   return `${max}${u} or less`;
 }
 
-// Display-only: the data writes "1/2 cup cooked"; the Figma tiles show "½".
-export function prettyServing(s) {
-  return s.replace(/\b1\/2\b/g, '½').replace(/\b1\/4\b/g, '¼');
-}
+// Display: servingAmount() in servingAmount.js phrases a serving size (with ½ glyphs) at any amount.

@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
 import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
@@ -13,16 +14,22 @@ import RemoveIcon from '@mui/icons-material/Remove';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { spiceTokens } from '../theme';
 import { FOOD_ART } from './art';
+import { FOOD_ICONS } from './foodArt.generated';
 import PlateNutritionLabel from './PlateNutritionLabel';
-import { plateTotals, prettyServing } from './plateBuilderData';
+import { plateTotals } from './plateBuilderData';
+import { servingAmount } from './servingAmount';
+import { stepOf, formatQty, servingsLabel } from './portions';
 
 const BORDER_LIGHT = '#e9dbc6'; // Global/borderLight
 
-// Game/Food Art: a placeholder tile per food group (not emoji).
-export function FoodArt({ category, size = 48 }) {
+// Game/Food Art: the food's tray icon (scripts/plate-builder-art/, all one
+// size), or the food group's placeholder while its icon isn't drawn yet.
+export function FoodArt({ category, foodId, size = 48 }) {
+  const icon = foodId && FOOD_ICONS[foodId];
+  const inner = icon ? size * 0.86 : size * (28 / 48);
   return (
     <Box sx={{ width: size, height: size, borderRadius: '12px', bgcolor: spiceTokens.neutralA[25], display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-      <Box component="img" src={FOOD_ART[category]} alt="" sx={{ width: size * (28 / 48), height: size * (28 / 48) }} />
+      <Box component="img" src={icon ? icon.tray : FOOD_ART[category]} alt="" sx={{ width: inner, height: inner }} />
     </Box>
   );
 }
@@ -48,7 +55,10 @@ const STEP_BTN_SX = { width: 28, height: 28, border: '1px solid', borderColor: s
 // it, a click (or tap, or Enter) opens it as a dismissable popover.
 function TrayTile({ food, onPlate, onAdd, onChange, onInfo, onInfoHover, onInfoLeave }) {
   const bodyRef = useRef(null);
-  const serving = prettyServing(food.servingSize);
+  // The serving label: one serving's size, or once the food is on the
+  // plate, the amount that's there ("½ medium ear"), in the active color.
+  const serving = servingAmount(food.servingSize, onPlate || 1);
+  const step = stepOf(food);
   return (
     <Box
       sx={{
@@ -71,7 +81,7 @@ function TrayTile({ food, onPlate, onAdd, onChange, onInfo, onInfoHover, onInfoL
       <ButtonBase
         ref={bodyRef}
         onClick={() => onAdd(food.id)}
-        aria-label={`Add ${food.name}, ${food.servingSize}${onPlate ? `. ${onPlate} on plate` : ''}`}
+        aria-label={`Add ${food.name}, ${servingAmount(food.servingSize)} per serving${onPlate ? `. ${serving} (${servingsLabel(onPlate)}) on plate` : ''}`}
         sx={{
           flex: 1,
           flexDirection: 'column',
@@ -83,11 +93,21 @@ function TrayTile({ food, onPlate, onAdd, onChange, onInfo, onInfoHover, onInfoL
           '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: -2, borderRadius: '10px' },
         }}
       >
-        <FoodArt category={food.category} size={56} />
+        <FoodArt category={food.category} foodId={food.id} size={56} />
         <Typography title={food.name} sx={{ fontSize: '0.875rem', fontWeight: 500, lineHeight: 1.57, letterSpacing: '0.1px', ...clampSx(2) }}>
           {food.name}
         </Typography>
-        <Typography variant="caption" title={serving} sx={{ color: 'text.secondary', lineHeight: 1.5, ...clampSx(2) }}>
+        <Typography
+          variant="caption"
+          title={serving}
+          sx={{
+            color: onPlate ? spiceTokens.orange[900] : 'text.secondary',
+            fontWeight: onPlate ? 600 : 400,
+            lineHeight: 1.5,
+            transition: 'color 150ms ease',
+            ...clampSx(2),
+          }}
+        >
           {serving}
         </Typography>
         {!onPlate && (
@@ -100,10 +120,10 @@ function TrayTile({ food, onPlate, onAdd, onChange, onInfo, onInfoHover, onInfoL
         <Box role="group" aria-label={`${food.name} servings`} sx={{ height: 32, mb: '6px', px: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <IconButton
             size="small"
-            aria-label={onPlate === 1 ? `Take ${food.name} off the plate` : `One less ${food.name}`}
+            aria-label={onPlate <= step ? `Take ${food.name} off the plate` : `${step === 1 ? 'One' : 'Half a serving'} less ${food.name}`}
             onClick={() => {
               // The stepper disappears at 0, so hand focus back to the tile.
-              if (onPlate === 1) bodyRef.current?.focus();
+              if (onPlate <= step) bodyRef.current?.focus();
               onChange(food.id, -1);
             }}
             sx={STEP_BTN_SX}
@@ -111,9 +131,9 @@ function TrayTile({ food, onPlate, onAdd, onChange, onInfo, onInfoHover, onInfoL
             <RemoveIcon sx={{ fontSize: 16 }} />
           </IconButton>
           <Typography aria-live="polite" sx={{ fontSize: '0.875rem', fontWeight: 500, color: spiceTokens.orange[900] }}>
-            {onPlate}<Box component="span" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}> on plate</Box>
+            {formatQty(onPlate)}<Box component="span" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}> on plate</Box>
           </Typography>
-          <IconButton size="small" aria-label={`One more ${food.name}`} onClick={() => onChange(food.id, 1)} sx={STEP_BTN_SX}>
+          <IconButton size="small" aria-label={`${step === 1 ? 'One' : 'Half a serving'} more ${food.name}`} onClick={() => onChange(food.id, 1)} sx={STEP_BTN_SX}>
             <AddIcon sx={{ fontSize: 16 }} />
           </IconButton>
         </Box>
@@ -140,7 +160,7 @@ const PART_LABEL = [['carbsPct', 'Carbs'], ['proteinPct', 'Protein'], ['fatPct',
 // minus the Target column), its calorie split, and where the numbers came
 // from. Level 1 foods carry a USDA FoodData Central id; Level 2's values
 // are the Make prototype's and have none.
-function FoodInfoCard({ food, foods }) {
+export function FoodInfoCard({ food, foods }) {
   const totals = plateTotals({ [food.id]: 1 }, foods);
   const hasMacros = totals.carbsPct + totals.proteinPct + totals.fatPct > 0;
   return (
@@ -148,7 +168,7 @@ function FoodInfoCard({ food, foods }) {
       <Box>
         <Typography component="h2" sx={{ fontSize: '1rem', fontWeight: 500, lineHeight: 1.5 }}>{food.name}</Typography>
         <Typography variant="caption" color="text.secondary">
-          One serving: {prettyServing(food.servingSize)}{food.grams ? ` (${food.grams} g)` : ''}
+          One serving: {servingAmount(food.servingSize)}{food.grams ? ` (${food.grams} g)` : ''}
         </Typography>
       </Box>
       <PlateNutritionLabel totals={totals} subtitle="1 serving" amountLabel="Amount per serving" />
@@ -181,10 +201,37 @@ const scrollRowSx = {
   scrollbarColor: `${spiceTokens.neutralB[200]} transparent`,
 };
 
-// The bottom food tray: category filter chips plus a sideways-scrolling
-// row of foods. `foods` and `categories` are the current level's.
+// On my plate, before anything is added: fills the tray body (the same
+// height as Food options), a dashed "empty slot" outline with a small empty
+// plate, one line of help, and a way back to the foods.
+function EmptyPlateState({ onBrowse }) {
+  return (
+    <Box
+      sx={{
+        flex: 1, minHeight: 120, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1,
+        border: '1.5px dashed', borderColor: BORDER_LIGHT, borderRadius: '12px', bgcolor: 'rgba(255,255,255,0.5)', px: 2, py: 2, textAlign: 'center',
+      }}
+    >
+      <Box aria-hidden sx={{ width: 44, height: 44, borderRadius: '50%', border: '2px solid', borderColor: BORDER_LIGHT, bgcolor: 'common.white', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Box sx={{ width: 28, height: 28, borderRadius: '50%', border: '1.5px solid', borderColor: BORDER_LIGHT }} />
+      </Box>
+      <Typography sx={{ fontSize: '0.9375rem', fontWeight: 500 }}>Your plate is empty</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 320 }}>
+        Foods you add show up here, so you can change servings in one place.
+      </Typography>
+      <Button size="small" onClick={onBrowse} sx={{ textTransform: 'none', mt: 0.25 }}>Browse food options</Button>
+    </Box>
+  );
+}
+
+// The bottom food tray: a "Food options" / "On my plate" switch, category
+// filter chips, and a sideways-scrolling row of foods. `foods` and
+// `categories` are the current level's. "On my plate" shows the same tray
+// tiles (same steppers, same info button) for just the foods on the plate,
+// in the order they were added, so the two views always agree.
 export default function FoodTray({ plate, onAdd, onChange, foods: allFoods, categories }) {
   const [category, setCategory] = useState('all');
+  const [view, setView] = useState('all'); // 'all' | 'plate'
   const [info, setInfo] = useState(null); // clicked: { food, anchor }
   const [peek, setPeek] = useState(null); // hovered: { food, anchor }
   // A short close delay lets the pointer cross from the button into the
@@ -196,11 +243,52 @@ export default function FoodTray({ plate, onAdd, onChange, foods: allFoods, cate
     closeTimer.current = setTimeout(() => setPeek(null), 150);
   };
   useEffect(() => cancelClose, []);
-  const foods = category === 'all' ? allFoods : allFoods.filter((f) => f.category === category);
+  const onPlateIds = Object.keys(plate).filter((id) => plate[id] > 0);
+  const foods = view === 'plate'
+    ? onPlateIds.map((id) => allFoods.find((f) => f.id === id)).filter(Boolean)
+    : category === 'all' ? allFoods : allFoods.filter((f) => f.category === category);
   const chips = [{ id: 'all', label: 'All' }, ...categories];
+  const VIEWS = [['all', 'Food options'], ['plate', `On my plate${onPlateIds.length ? ` (${onPlateIds.length})` : ''}`]];
+  // The tray keeps one height across both tabs (user, 2026-12-15): the body
+  // under the tabs is measured in Food options (filter chips + tile row)
+  // and that height is held in On my plate, empty or not.
+  const bodyRef = useRef(null);
+  const [bodyH, setBodyH] = useState(null);
+  useLayoutEffect(() => {
+    if (view !== 'all' || !bodyRef.current) return undefined;
+    const el = bodyRef.current;
+    const measure = () => setBodyH(el.offsetHeight);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [view]);
 
   return (
     <Box sx={{ bgcolor: spiceTokens.neutralA[25], borderRadius: 2, px: 1.5, pt: 1.25, pb: 1.5, display: 'flex', flexDirection: 'column', gap: 1.25, minWidth: 0 }}>
+      <Box role="tablist" aria-label="Food tray view" sx={{ display: 'flex', gap: 2, borderBottom: `1px solid ${BORDER_LIGHT}` }}>
+        {VIEWS.map(([id, label]) => {
+          const selected = view === id;
+          return (
+            <ButtonBase
+              key={id}
+              role="tab"
+              aria-selected={selected}
+              onClick={() => setView(id)}
+              sx={{
+                pb: 0.75, mb: '-1px', fontSize: '0.875rem', fontWeight: 500,
+                color: selected ? 'primary.main' : 'text.secondary',
+                borderBottom: '2px solid', borderColor: selected ? 'primary.main' : 'transparent',
+                '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
+              }}
+            >
+              {label}
+            </ButtonBase>
+          );
+        })}
+      </Box>
+      <Box ref={bodyRef} sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, minWidth: 0, ...(view === 'plate' && bodyH && { minHeight: bodyH }) }}>
+      {view === 'all' && (
       <Box role="group" aria-label="Filter foods by group" sx={{ ...scrollRowSx, gap: 1, pb: 0.25 }}>
         {chips.map((c) => {
           const selected = c.id === category;
@@ -224,7 +312,9 @@ export default function FoodTray({ plate, onAdd, onChange, foods: allFoods, cate
           );
         })}
       </Box>
-      <Box role="list" aria-label="Foods" sx={{ ...scrollRowSx, gap: 1.25, pb: 0.75 }}>
+      )}
+      {view === 'plate' && foods.length === 0 && <EmptyPlateState onBrowse={() => setView('all')} />}
+      <Box role="list" aria-label={view === 'plate' ? 'Foods on my plate' : 'Foods'} sx={{ ...scrollRowSx, gap: 1.25, pb: 0.75, ...(foods.length === 0 && { display: 'none' }) }}>
         {foods.map((f) => (
           <Box role="listitem" key={f.id} sx={{ display: 'flex' }}>
             <TrayTile food={f} onPlate={plate[f.id] || 0} onAdd={onAdd} onChange={onChange} onInfo={(food, anchor) => {
@@ -240,6 +330,7 @@ export default function FoodTray({ plate, onAdd, onChange, foods: allFoods, cate
             />
           </Box>
         ))}
+      </Box>
       </Box>
       <Popover
         open={Boolean(info)}

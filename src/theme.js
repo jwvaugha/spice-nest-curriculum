@@ -42,6 +42,19 @@ export const spiceTokens = {
     400: '#a3a3a3', // disabled/text
   },
   white: '#ffffff',
+  // Spice Explorer (Figma "Spice Explorer" frame 1593:50423). Bound variables
+  // on its Spice Card / filter panel that no chapter page uses.
+  herb: {
+    bg: '#f0fff0', // Global/bgHerb: card label strip for herbs
+    textPrimary: '#2f3b2e', // Global/textPrimary-herb
+    textSecondary: '#779375', // Global/textSecondary-herb
+  },
+  // SPICE-Edu-Orange/25 as bound on the Spice Card (#fdf5e8). The chapter
+  // pages' orange[25] above was swept as #fef8f0; the library has the two
+  // values in different places, so both are kept until the user picks one.
+  orange25Card: '#fdf5e8',
+  borderLight: '#e9dbc6', // Global/borderLight: unselected tab underline
+  borderMild: '#d2b48d', // Global/borderMild: outlined text field
 };
 
 // Applied as a multiplier to each paragraph variant's own base line-height

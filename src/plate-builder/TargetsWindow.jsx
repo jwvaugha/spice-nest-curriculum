@@ -13,7 +13,34 @@ import PlateNutritionLabel from './PlateNutritionLabel';
 import { targetStatus, targetFill, formatAmount, formatTarget, proportionStatus, rowStatus } from './plateBuilderData';
 
 const STATUS_COLOR = { met: spiceTokens.secondaryGreen, low: spiceTokens.orange[700], high: '#b23842' };
-const STATUS_WORDS = { met: 'Goal met', low: 'Add more · aim for', high: 'Too much · aim for' };
+const STATUS_WORDS = { met: 'Goal met', low: 'Add more', high: 'Too much' };
+
+// The goal range, on the same row as the name it belongs to: a small tinted
+// pill, so it reads as the target's spec rather than as more status text.
+function GoalPill({ children, onTint = false }) {
+  return (
+    <Box
+      component="span"
+      sx={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        px: 0.75,
+        borderRadius: '10px',
+        bgcolor: onTint ? 'common.white' : spiceTokens.neutralA[25],
+        border: '1px solid',
+        borderColor: 'divider',
+        fontSize: '0.75rem',
+        fontWeight: 500,
+        lineHeight: '18px',
+        letterSpacing: '0.2px',
+        color: 'text.secondary',
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {children}
+    </Box>
+  );
+}
 
 // Game/Target Meter: one nutrient. Status is carried by icon and words as
 // well as color.
@@ -22,8 +49,11 @@ function TargetMeter({ label, value, unit, target }) {
   const fill = targetFill(value, target);
   return (
     <Box>
-      <Box sx={{ display: 'flex', gap: 1, fontSize: '0.875rem', fontWeight: 500, lineHeight: 1.57, letterSpacing: '0.1px', color: 'text.primary' }}>
-        <Box sx={{ flex: 1 }}>{label}</Box>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: '0.875rem', fontWeight: 500, lineHeight: 1.57, letterSpacing: '0.1px', color: 'text.primary' }}>
+        <Box sx={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', flexWrap: 'wrap', columnGap: 1, rowGap: 0.25 }}>
+          {label}
+          <GoalPill>Goal {formatTarget(target, unit)}</GoalPill>
+        </Box>
         <Box>{formatAmount(value, unit)}</Box>
       </Box>
       <Box sx={{ position: 'relative', height: 6, borderRadius: '3px', bgcolor: '#d9d2cd', overflow: 'hidden', my: '6px' }}>
@@ -32,7 +62,7 @@ function TargetMeter({ label, value, unit, target }) {
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
         <Box component="img" src={STATUS_ICON[status]} alt="" sx={{ width: 14, height: 14 }} />
         <Typography variant="caption" color="text.secondary">
-          {STATUS_WORDS[status]} · {formatTarget(target, unit)}
+          {STATUS_WORDS[status]}
         </Typography>
       </Box>
     </Box>
@@ -116,14 +146,17 @@ function ProportionMeter({ totals, targets }) {
           <Box key={p.key} sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75, minWidth: 0 }}>
             <Box sx={{ width: 10, height: 10, borderRadius: '2px', bgcolor: PART_COLOR[p.key], mt: '4px', flexShrink: 0 }} />
             <Box>
-              <Box sx={{ fontSize: '0.8125rem', fontWeight: 500, lineHeight: 1.5 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', columnGap: 0.75, rowGap: 0.25, fontSize: '0.8125rem', fontWeight: 500, lineHeight: 1.5 }}>
                 {p.label} {empty ? '–' : `${Math.round(p.value)}%`}
+                <GoalPill onTint>Goal {p.target.min}–{p.target.max}%</GoalPill>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                 {!empty && <Box component="img" src={STATUS_ICON[p.status]} alt="" sx={{ width: 12, height: 12 }} />}
-                <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.4 }}>
-                  {!empty && `${PART_WORDS[p.status]} · `}aim {p.target.min}–{p.target.max}%
-                </Typography>
+                {!empty && (
+                  <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.4 }}>
+                    {PART_WORDS[p.status]}
+                  </Typography>
+                )}
               </Box>
             </Box>
           </Box>

@@ -1,0 +1,572 @@
+{
+  "updatedAt": "2026-12-14T22:50:29.809Z",
+  "comments": [
+    {
+      "id": "cmxnt390b2ji8",
+      "kind": "group",
+      "visuals": [
+        "lentils",
+        "black-beans",
+        "oatmeal",
+        "white-rice",
+        "brown-rice",
+        "quinoa",
+        "green-peas",
+        "cottage-cheese"
+      ],
+      "text": "for all of the plated versions of these icons, which are mostly \"piles\" of soft stuff, the effect of the individual units in full visibility on top of a base shape with no texture is not very convincing, try a new way that has more \"gestures\" towards texture in the pile instead of just having such a stark contrast between multiple fully visible individuals and the undifferentiated mass beneath them. Also consider varying the perimeter of the base mass based on the shape and size of the individuals.",
+      "createdAt": "2026-12-14T21:50:09.755Z",
+      "editedAt": "2026-12-14T21:51:32.288Z",
+      "reply": "New shared 'soft pile' drawing for all of these. Each pile's edge is scalloped, with bumps the size of one piece (a grain, lentil, pea or curd), so the outline comes from the pieces themselves. The mass is shaded (a lighter top and a darker lower side) and filled with tone-on-tone pieces sunk into it. Some pieces show only a partial ink edge, and just a few whole pieces sit on top. Oatmeal fills its bowl this way, and cottage cheese uses big soft curds.",
+      "repliedAt": "2026-12-14T22:11:13.696629Z",
+      "status": "addressed",
+      "statusAt": "2026-12-14T22:25:55.535607Z",
+      "members": {
+        "white-rice": {
+          "status": "resolved",
+          "statusAt": "2026-12-14T22:30:03.857Z"
+        },
+        "brown-rice": {
+          "status": "resolved",
+          "statusAt": "2026-12-14T22:30:05.375Z"
+        },
+        "oatmeal": {
+          "status": "resolved",
+          "statusAt": "2026-12-14T22:30:21.632Z"
+        },
+        "black-beans": {
+          "status": "resolved",
+          "statusAt": "2026-12-14T22:30:28.219Z"
+        },
+        "lentils": {
+          "status": "resolved",
+          "statusAt": "2026-12-14T22:30:30.739Z"
+        },
+        "cottage-cheese": {
+          "status": "addressed",
+          "statusAt": "2026-12-14T22:34:46.115Z",
+          "reply": "Changed again in round 2; see my reply on the newer comment for this food.",
+          "repliedAt": "2026-12-14T22:46:32.579847Z"
+        },
+        "green-peas": {
+          "status": "resolved",
+          "statusAt": "2026-12-14T22:38:21.663Z"
+        }
+      }
+    },
+    {
+      "id": "cmxnt4c7yvwn1",
+      "kind": "single",
+      "visuals": [
+        "deli-ham"
+      ],
+      "text": "too pink, should be paler and less saturated.",
+      "createdAt": "2026-12-14T21:51:00.574Z",
+      "reply": "Changed again in round 2; see my reply on the newer comment for this food.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed",
+      "statusAt": "2026-12-14T22:19:56.611Z"
+    },
+    {
+      "id": "cmxnt4txv5wuu",
+      "kind": "single",
+      "visuals": [
+        "bacon"
+      ],
+      "text": "should be more similar to the tray version. why are they different colors?",
+      "createdAt": "2026-12-14T21:51:23.539Z",
+      "reply": "Changed again in round 2; see my reply on the newer comment for this food.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed",
+      "statusAt": "2026-12-14T22:30:36.385Z"
+    },
+    {
+      "id": "cmxnt54jfq4cn",
+      "kind": "single",
+      "visuals": [
+        "scrambled-eggs"
+      ],
+      "text": "for all of the plated versions of these icons, which are mostly \"piles\" of soft stuff, the effect of the individual units in full visibility on top of a base shape with no texture is not very convincing, try a new way that has more \"gestures\" towards texture in the pile instead of just having such a stark contrast between multiple fully visible individuals and the undifferentiated mass beneath them. Also consider varying the perimeter of the base mass based on the shape and size of the individuals.",
+      "createdAt": "2026-12-14T21:51:37.275Z",
+      "reply": "Changed again in round 2; see my reply on the newer comment for this food.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed",
+      "statusAt": "2026-12-14T22:40:26.598Z"
+    },
+    {
+      "id": "cmxnt5ze0x82f",
+      "kind": "single",
+      "visuals": [
+        "chicken-breast"
+      ],
+      "text": "should be more like a stack of slices. Also the brown perimeter is kind of weird and out of perspective.",
+      "createdAt": "2026-12-14T21:52:17.256Z",
+      "editedAt": "2026-12-14T22:03:31.411Z",
+      "reply": "Now five shingled slices, like a sliced breast that has fallen over. The brown ring all the way round is gone; there's just a thin roasted edge along the top (skin) side.",
+      "repliedAt": "2026-12-14T22:11:13.696629Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxnt6nwf3w8o",
+      "kind": "single",
+      "visuals": [
+        "salmon"
+      ],
+      "text": "salmon is usually orange-ish when cooked and not pink",
+      "createdAt": "2026-12-14T21:52:49.023Z",
+      "reply": "Changed again in round 2; see my reply on the newer comment for this food.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed",
+      "statusAt": "2026-12-14T22:32:20.106Z"
+    },
+    {
+      "id": "cmxnt79ylw49j",
+      "kind": "single",
+      "visuals": [
+        "canned-tuna"
+      ],
+      "text": "this should look more like messy chunks than how similar it looks to scrambled eggs",
+      "createdAt": "2026-12-14T21:53:17.613Z",
+      "reply": "Changed again in round 2; see my reply on the newer comment for this food.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed",
+      "statusAt": "2026-12-14T22:21:03.138Z"
+    },
+    {
+      "id": "cmxnt8rc9ru84",
+      "kind": "group",
+      "visuals": [
+        "broccoli",
+        "carrots",
+        "salad",
+        "cherry-tomatoes",
+        "kale",
+        "spinach",
+        "walnuts"
+      ],
+      "text": "all of these are strangely symmetrical, and they should instead look more naturally arranged.",
+      "createdAt": "2026-12-14T21:54:26.793Z",
+      "reply": "All redrawn without the symmetry: uneven clusters, varied sizes and angles, overlaps with some pieces resting on others, and a lopsided outline. Walnuts are now wrinkled four-lobed halves rather than blobs, and spinach (smooth, pointed leaves) now looks clearly different from kale (ruffled).",
+      "repliedAt": "2026-12-14T22:11:13.696629Z",
+      "status": "addressed",
+      "members": {
+        "carrots": {
+          "status": "resolved",
+          "statusAt": "2026-12-14T22:28:18.947Z"
+        },
+        "cherry-tomatoes": {
+          "status": "resolved",
+          "statusAt": "2026-12-14T22:28:31.688Z"
+        },
+        "broccoli": {
+          "status": "addressed",
+          "statusAt": "2026-12-14T22:29:08.073Z",
+          "reply": "Changed again in round 2; see my reply on the newer comment for this food.",
+          "repliedAt": "2026-12-14T22:46:32.579847Z"
+        },
+        "walnuts": {
+          "status": "resolved",
+          "statusAt": "2026-12-14T22:35:49.622Z"
+        },
+        "spinach": {
+          "status": "resolved",
+          "statusAt": "2026-12-14T22:38:29.574Z"
+        },
+        "kale": {
+          "status": "addressed",
+          "statusAt": "2026-12-14T22:38:52.819Z",
+          "reply": "Changed again in round 2; see my reply on the newer comment for this food.",
+          "repliedAt": "2026-12-14T22:46:32.579847Z"
+        },
+        "salad": {
+          "reply": "Changed again in round 2; see my reply on the newer comment for this food.",
+          "repliedAt": "2026-12-14T22:46:32.579847Z",
+          "status": "addressed"
+        }
+      }
+    },
+    {
+      "id": "cmxnt98d553gj",
+      "kind": "single",
+      "visuals": [
+        "corn-cob"
+      ],
+      "text": "this looks weird. you figure out why.",
+      "createdAt": "2026-12-14T21:54:48.857Z",
+      "reply": "What was wrong: it was a flat rounded bar covered in an even grid of outlined kernels, so it looked like a yellow honeycomb, not a cylinder. Now the kernel rows squeeze together toward the top and bottom edges, the lower side is shaded, the tip tapers and the stem end is a flat cut showing the pale core. The kernels have no outlines; the darker cob shows in the gaps between them.",
+      "repliedAt": "2026-12-14T22:11:13.696629Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxnt9tcje1hn",
+      "kind": "single",
+      "visuals": [
+        "cooked-spinach"
+      ],
+      "text": "this is just straight up not what spinach really looks like",
+      "createdAt": "2026-12-14T21:55:16.052Z",
+      "reply": "Rethought: a dark, tangled heap of crumpled, wilted leaves with deep shadow between them, fold lines, a few limp stems and glossy highlights.",
+      "repliedAt": "2026-12-14T22:11:13.696629Z",
+      "status": "resolved",
+      "statusAt": "2026-12-14T22:38:31.674Z"
+    },
+    {
+      "id": "cmxntb3v7tc1o",
+      "kind": "single",
+      "visuals": [
+        "pepper-strips"
+      ],
+      "text": "these strips are not really the right shape, and don't have enough detail like real raw pepper has with the pith that you inevitably end up seeing on one side.",
+      "createdAt": "2026-12-14T21:56:16.339Z",
+      "reply": "Redrawn as real raw strips. Each one curves like a slice of the pepper wall, with uneven width and square-cut ends. Skin-side-up strips have a pale band of pith along the inner edge and the odd rib bump, and two strips lie pith side up.",
+      "repliedAt": "2026-12-14T22:11:13.696629Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxntb4eaddvx",
+      "kind": "single",
+      "visuals": [
+        "red-pepper-strips"
+      ],
+      "text": "these strips are not really the right shape, and don't have enough detail like real raw pepper has with the pith that you inevitably end up seeing on one side.",
+      "createdAt": "2026-12-14T21:56:17.026Z",
+      "reply": "Changed again in round 2; see my reply on the newer comment for this food.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed",
+      "statusAt": "2026-12-14T22:39:02.585Z"
+    },
+    {
+      "id": "cmxntbzbn72e9",
+      "kind": "single",
+      "visuals": [
+        "apple"
+      ],
+      "text": "green apple but the apple slices are red? pick one and be consistent.",
+      "createdAt": "2026-12-14T21:56:57.107Z",
+      "reply": "Green throughout now. The red came from a layering bug: each wedge's skin was covering the next wedge's flesh. The wedges are now cream flesh with a thin green skin edge, a core line and a seed.",
+      "repliedAt": "2026-12-14T22:11:13.696629Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxntcxqu7evg",
+      "kind": "single",
+      "visuals": [
+        "string-cheese"
+      ],
+      "text": "the tray version looks weird and illegible. maybe it should be illustrated within the wrapper for the tray selector.",
+      "createdAt": "2026-12-14T21:57:41.718Z",
+      "reply": "The tray icon is now the stick inside its wrapper: a crimped plastic sleeve with a red printed band, torn open at one end with the cheese poking out. The plate is still an unwrapped stick.",
+      "repliedAt": "2026-12-14T22:11:13.696629Z",
+      "status": "resolved",
+      "statusAt": "2026-12-14T22:33:23.075Z"
+    },
+    {
+      "id": "cmxntdoyibgeo",
+      "kind": "single",
+      "visuals": [
+        "cookie"
+      ],
+      "text": "just use the same image as the tray for the plate. you made the cookie look really weird in your version because the chips are badly distributed.",
+      "createdAt": "2026-12-14T21:58:16.986Z",
+      "reply": "The plate now uses the tray's cookie icon.",
+      "repliedAt": "2026-12-14T22:11:13.696629Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxnten8f2qes",
+      "kind": "single",
+      "visuals": [
+        "granola-bar"
+      ],
+      "text": "needs more uniform texture instead of a few random seed looking things on top. also is maybe too yellow looking, when it could be more brown/tan",
+      "createdAt": "2026-12-14T21:59:01.407Z",
+      "reply": "You reopened this without a note, so I pushed further on the original comment: the whole surface is now evenly packed with rolled-oat clusters in tan and sand on a toasted brown base, with no yellow and no bare patches. Changed on both the tray and the plate.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed",
+      "statusAt": "2026-12-14T22:34:52.189Z"
+    },
+    {
+      "id": "cmxntfyevk1yf",
+      "kind": "single",
+      "visuals": [
+        "samosa"
+      ],
+      "text": "replace the tray icon with the plate one, I like it a lot better.",
+      "createdAt": "2026-12-14T22:00:02.551Z",
+      "reply": "Done: the tray icon is now the plate drawing, scaled up, with the tray's outline weight.",
+      "repliedAt": "2026-12-14T22:11:13.696629Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxntgu52v6nh",
+      "kind": "single",
+      "visuals": [
+        "jam"
+      ],
+      "text": "make the jam in the tray icon same color as the plated version.",
+      "createdAt": "2026-12-14T22:00:43.670Z",
+      "reply": "Both jars in the tray icon are now the same red as the plated jam.",
+      "repliedAt": "2026-12-14T22:11:13.696629Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxnthr1y1dl0",
+      "kind": "single",
+      "visuals": [
+        "olive-oil"
+      ],
+      "text": "weird that park of the plated version is green, the oil is golden uniformly",
+      "createdAt": "2026-12-14T22:01:26.326Z",
+      "reply": "The oil is now one even golden color. I also removed a lighter center that made it look like an egg yolk.",
+      "repliedAt": "2026-12-14T22:11:13.696629Z",
+      "status": "resolved",
+      "statusAt": "2026-12-14T22:35:53.341Z"
+    },
+    {
+      "id": "cmxntj7qlh4fv",
+      "kind": "single",
+      "visuals": [
+        "spaghetti"
+      ],
+      "text": "make the plated noodles look a lot more like the ones in the tray icon. has a similar problem to some of the other \"pile\" based foods so read those comments.",
+      "createdAt": "2026-12-14T22:02:34.605Z",
+      "reply": "Redrawn as a dense twirled nest of gold noodles with ink edges, like the tray icon: wide shaded loops underneath, tighter loops on top and a fork twirl in the middle. The whole mass is noodles now, not strands on a flat blob.",
+      "repliedAt": "2026-12-14T22:11:13.696629Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxntjr167wyn",
+      "kind": "single",
+      "visuals": [
+        "white-toast"
+      ],
+      "text": "crust on this could be a little thinner on the plated slice",
+      "createdAt": "2026-12-14T22:02:59.610Z",
+      "reply": "The crust on the plate slice is about half as thick.",
+      "repliedAt": "2026-12-14T22:11:13.696629Z",
+      "status": "resolved",
+      "statusAt": "2026-12-14T22:30:09.407Z"
+    },
+    {
+      "id": "cmxntjwqmef4d",
+      "kind": "single",
+      "visuals": [
+        "wheat-toast"
+      ],
+      "text": "crust on this could be a little thinner on the plated slice",
+      "createdAt": "2026-12-14T22:03:07.006Z",
+      "reply": "The crust on the plate slice is about half as thick.",
+      "repliedAt": "2026-12-14T22:11:13.696629Z",
+      "status": "resolved",
+      "statusAt": "2026-12-14T22:30:08.570Z"
+    },
+    {
+      "id": "cmxnu6nzmu27i",
+      "kind": "single",
+      "visuals": [
+        "deli-ham"
+      ],
+      "text": "still a bit too pink, and usually the rim/very edge is darker than the interior",
+      "createdAt": "2026-12-14T22:20:48.754Z",
+      "reply": "Paler, less saturated pink inside, with a darker rosy-brown edge. Changed on both the tray and the plate.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxnu8ezwhiyy",
+      "kind": "single",
+      "visuals": [
+        "canned-tuna"
+      ],
+      "text": "definitely better, but should be a little bit simplified and easier to \"read\"",
+      "createdAt": "2026-12-14T22:22:10.412Z",
+      "reply": "Simplified: 11 bigger chunks in three tan tones, and only every third chunk has a fiber mark, so it reads at game size.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxnuda593smu",
+      "kind": "single",
+      "visuals": [
+        "corn-cob"
+      ],
+      "text": "the edges should be ridged to imply the kernels instead of flat/curved. Or better yet, look at the way the tray icon does it and use that principle of how the kernels are arranged to make the big/more size accurate version on the plate.",
+      "createdAt": "2026-12-14T22:25:57.405Z",
+      "editedAt": "2026-12-14T22:28:10.735Z",
+      "reply": "Redrawn on the tray icon's principle. Every kernel is its own outlined shape in offset rows, so the outer kernels form a ridged edge. The rows squeeze together toward the top and bottom where the cob curves away, the tip rows shrink, and the stem end is a flat cut.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxnueo2gizh6",
+      "kind": "single",
+      "visuals": [
+        "salad"
+      ],
+      "text": "still oddly structural looking, and doesn't include anything but leafy greens, unlike the tray icon.",
+      "createdAt": "2026-12-14T22:27:02.104Z",
+      "reply": "Now a loosely tossed handful with what the tray salad has: frilly lettuce in three greens, drawn the way the set draws it, plus cherry tomatoes tucked in and partly covered. Each leaf leans on another, so there's no tiled structure.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxnuhd9lbi0t",
+      "kind": "single",
+      "visuals": [
+        "broccoli"
+      ],
+      "text": "looks way weirder than before. not sure what the rationale was here.",
+      "parentId": "cmxnt8rc9ru84",
+      "createdAt": "2026-12-14T22:29:08.073Z",
+      "reply": "What went wrong in round 1: the crowns were dark blobs with no outline and stems stuck out at random angles, some through the top of the heap, so they read as rocks on sticks. Now each floret is the tray icon's crown seen from above (one scalloped outline of lobes in the same olive green), with a short pale stem tucked under it pointing outward.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxnuigdx6xn9",
+      "kind": "single",
+      "visuals": [
+        "corn-tortillas"
+      ],
+      "text": "I think these can actually afford to be full size instead of halves, as long as they stack.",
+      "createdAt": "2026-12-14T22:29:58.773Z",
+      "reply": "Two whole tortillas in an offset stack. A true 6-inch stack is about 16.5 \u00d7 15.5 cm, so I enlarged its footprint (it was 15 \u00d7 9 for the folded halves). It now covers about two-thirds of the plate's width, which is accurate but large; say if you'd rather cap it.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxnuk4fkrotz",
+      "kind": "single",
+      "visuals": [
+        "bacon"
+      ],
+      "text": "plated bacon still seems more red/saturated with wider strips of fat/white",
+      "createdAt": "2026-12-14T22:31:16.592Z",
+      "reply": "Now uses exactly the tray's red and cream, with narrower strips and thin fat streaks like the tray instead of a wide cream band.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxnumfxiy8o9",
+      "kind": "single",
+      "visuals": [
+        "salmon"
+      ],
+      "text": "pretty good, but try revising the white banding to more realistically match the banding pattern seen on real salmon cuts.",
+      "createdAt": "2026-12-14T22:33:04.806Z",
+      "reply": "Redrawn from your photo: thin, closely spaced fat lines curving out from a faint midline, still cooked orange. Honest note: at large size they read as parallel curved stripes more than the photo's nested chevrons, so this may need another pass.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxnuom3nfzbz",
+      "kind": "single",
+      "visuals": [
+        "cottage-cheese"
+      ],
+      "text": "remove the three little ovals on top of the plated image and it is good. the tray icon on the other hand looks really crazy still and weird perspective shift. it should look more like a lumpier version of the tray greek yogurt icon.",
+      "parentId": "cmxnt390b2ji8",
+      "createdAt": "2026-12-14T22:34:46.115Z",
+      "reply": "Plate: the three ovals are gone. Tray: rebuilt on the greek-yogurt icon's structure (the same bowl and 3/4 view) with a lumpy mound of cream curds, so the perspective shift is gone.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxnupjn7qvr8",
+      "kind": "single",
+      "visuals": [
+        "potato-chips"
+      ],
+      "text": "seems like there is clipping on the edges of some of the chips on the plated image.",
+      "createdAt": "2026-12-14T22:35:29.587Z",
+      "reply": "Every chip is now kept fully inside the drawing area, accounting for outline width and rotation, so none are clipped.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxnuqxu72x92",
+      "kind": "single",
+      "visuals": [
+        "strawberries"
+      ],
+      "text": "strawberries are somewhat too uniform",
+      "createdAt": "2026-12-14T22:36:34.639Z",
+      "reply": "Seven berries in mixed sizes and shapes (some wide and blunt, some long and conical) at varied angles. Most are halved, with varying seed counts, and a couple are whole.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxnus3y12i9p",
+      "kind": "single",
+      "visuals": [
+        "grapes"
+      ],
+      "text": "both images should have the grape skin be darker red like real red grapes instead of the sort of plum they are currently in.",
+      "createdAt": "2026-12-14T22:37:29.209Z",
+      "reply": "Both the tray and the plate are now red-grape crimson instead of plum, with a few deeper wine-colored grapes and slightly varied sizes on the plate.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxnut40tzlc7",
+      "kind": "single",
+      "visuals": [
+        "orange"
+      ],
+      "text": "slices are a little too \"boomerang\" shaped and should have gentler curves as cross cuts of a nominal sphere.",
+      "createdAt": "2026-12-14T22:38:15.965Z",
+      "reply": "Now plump half-moons with a gently domed outer edge and a nearly straight inner edge, like cross-cuts of a sphere, instead of thin boomerang arches. They may now read more like half orange slices than segments; tell me which you prefer.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxnutwgjr00c",
+      "kind": "single",
+      "visuals": [
+        "kale"
+      ],
+      "text": "could be slightly more desaturated/darker",
+      "parentId": "cmxnt8rc9ru84",
+      "createdAt": "2026-12-14T22:38:52.819Z",
+      "reply": "Darker and less saturated. Most pieces are now the darkest green, and the bright ribs are a muted sage.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxnuuwjcnucj",
+      "kind": "single",
+      "visuals": [
+        "red-pepper-strips"
+      ],
+      "text": "try making the shape more like real pepper slices, which are somewhat more complex than just slight arcs.",
+      "createdAt": "2026-12-14T22:39:39.576Z",
+      "reply": "Redrawn as slices cut down the pepper's lobed wall: each strip wanders, hooks at one end where it met the shoulder, swells and pinches, and has small lobe bumps. White pith runs along the inner edge, some strips carry a bit of seed rib, and one lies pith side up. The mixed-color strips are unchanged, since you'd resolved them.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxnuwe9i548g",
+      "kind": "single",
+      "visuals": [
+        "scrambled-eggs"
+      ],
+      "text": "the little chunks at the top still look a little weird",
+      "createdAt": "2026-12-14T22:40:49.206Z",
+      "reply": "Removed the outlined chunks on top. The mass now has pale curd highlights and a few soft open fold strokes worked into it instead.",
+      "repliedAt": "2026-12-14T22:46:32.579847Z",
+      "status": "addressed"
+    },
+    {
+      "id": "cmxnv8u9dltp7",
+      "kind": "single",
+      "visuals": [
+        "scrambled-eggs"
+      ],
+      "text": "the tray version still looks kinda strange",
+      "createdAt": "2026-12-14T22:50:29.809Z",
+      "reply": "Rebuilt. The old tray was the same thing you'd rejected on the plate: a smooth gold blob with small outlined curds sitting on top. Now it's a dome of big, soft, overlapping curds on a dish, drawn back to front so each curd tucks behind the next, each with a highlight and some with a soft fold along the lower edge. It's also bigger in the tile, to match the other tray icons.\n\nRound 4 (your chat note, \"too chunk-like\"): now one soft, lumpy mound on the dish with a single outline. The curds show only as lighter and darker patches, highlights and a few scattered fold lines; none are outlined on their own. It's also taller and rounder, so it doesn't read as a pie.",
+      "repliedAt": "2026-12-14T22:52:42.754911Z",
+      "status": "addressed"
+    }
+  ]
+}

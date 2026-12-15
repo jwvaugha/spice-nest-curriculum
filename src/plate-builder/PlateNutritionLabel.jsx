@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box';
 import { spiceTokens } from '../theme';
+import { servingsLabel } from './portions';
 import { DAILY_VALUES, targetStatus } from './plateBuilderData';
 
 // Game/Plate Nutrition Label: the plate's running totals in FDA label
@@ -44,7 +45,7 @@ export default function PlateNutritionLabel({ totals, servings, challenge, subti
     <Box sx={{ bgcolor: '#fff', border: `1.5px solid ${INK}`, px: 1, pt: 0.75, pb: 1, color: INK, fontFamily: '"Roboto", sans-serif' }}>
       <Box sx={{ fontSize: '1.625rem', fontWeight: 900, lineHeight: 1.25 }}>Nutrition Facts</Box>
       <Box sx={{ fontSize: '0.75rem', lineHeight: 1.25 }}>
-        {subtitle ?? `Your plate · ${servings} ${servings === 1 ? 'serving' : 'servings'}`}
+        {subtitle ?? `Your plate · ${servingsLabel(servings)}`}
       </Box>
       <Rule h={8} />
       <Box sx={{ fontSize: '0.625rem', fontWeight: 700, lineHeight: 1.25, pt: '2px' }}>{amountLabel}</Box>

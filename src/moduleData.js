@@ -122,8 +122,7 @@ export function getLockedModules(isViewed, sequentialMode) {
 }
 
 // Where Home's "Dive Back In" card should send the learner, as
-// { module, chapter } -- shared with Home's module stack so its
-// "This Module" section always matches the card. Per direct user direction
+// { module, chapter }. Per direct user direction
 // it resumes from the most recently VISITED chapter, not the earliest gap:
 //   1. Last-visited chapter, if it isn't read yet -> resume it.
 //   2. Otherwise the next unread built chapter AFTER it in curriculum

@@ -77,7 +77,7 @@ The user asked for this to be "fully MUI/React enabled" so it actually relates t
 - **`NumberedListItem`: extra clearance between a tip and a preceding image**, same day — per direct user feedback, a tip directly under a full-width photo felt cramped at the default spacing (a photo reads as its own visual block, wants more room than a tip following a line of text). Uses the wrapping-`Box` pattern above: `tip` is wrapped in an extra `Box` only when `imageSrc`/`placeholderNote` is present (confirmed via measurement: gap went from 24px to 48px); a tip following text/bullets stays unwrapped at the normal 24px.
 - **`NestNavSwitcher` (the Home/Dashboard/Calendar page switcher): fixed trigger width + transition animation**, same day, both per direct user feedback. Width: the label `Typography` got a fixed `LABEL_TEXT_WIDTH` (150px, measured generously above "Session Calendar"'s real ~127px rendered width — the longest of the 3 labels) so the whole trigger stays one constant width across pages instead of shrink-to-fitting each label (a native `<select>` doesn't resize per-option either). Animation: the icon+label `Box` is `key={current.to}`-keyed with a `keyframes` fade+slide-up (`@mui/material/styles`) that replays automatically on every navigation, since React mounts a fresh DOM node per key change and a CSS animation restarts on a genuinely new element — no manual timers/visibility state needed. The chevron stays a static sibling outside the keyed Box (it doesn't need to re-animate per navigation).
 
-- **Home splash module stack (2026-10-05), replacing the old dimmed "Coming Up" teaser** (`ModulePreviewCard.jsx` deleted): below the Dive Back In card, a `Divider` then `HomeModuleStack.jsx` -- real `ModuleProgressRow` rows in three groups: **This Module** (the first incomplete module = the one Dive Back In points at), another `Divider`, **Up Next** (the incomplete modules after it), **Completed** (curriculum order); each group hides when empty. Lock state comes from `getLockedModules()` in `moduleData.js` (the cascade previously inlined in `Dashboard.jsx`, now shared along with `isModuleComplete()` so Home and the Modules tab can't disagree). Sequential mode: Up Next is exactly the locked modules, wrapped -- heading included -- in one initially-invisible container (`p:2`/`m:-2`, so everything stays aligned when invisible) whose hover state is an **underlay** tint plus a small "Finish Module N to unlock these" label on the heading's own line -- per direct user direction NOT an overlay/scrim, so locked rows stay expandable. All-modules mode: nothing is locked, so Up Next is just the remaining incomplete modules as normal live rows, no container (assumption, flagged to the user -- Up Next was described as "reserved for inaccessible modules", but hiding accessible incomplete modules entirely seemed wrong). **Locked `ModuleProgressRow` (app-wide, Modules tab too) hides its progress bar and "Locked" caption** -- redundant next to the thumbnail's lock glyph -- leaving number+title vertically centered against the thumbnail (ButtonBase's own centered inline-flex does this, no extra layout). Gotcha hit again: a negative margin on a direct child of a spacing `Stack` gets wiped by Stack's margin-reset rule -- fixed with an extra plain wrapper `Box`, same pattern as the TipExample fix.
+- (Grouping superseded 2026-12-14 by one plain list; see below.) **Home splash module stack (2026-10-05), replacing the old dimmed "Coming Up" teaser** (`ModulePreviewCard.jsx` deleted): below the Dive Back In card, a `Divider` then `HomeModuleStack.jsx` -- real `ModuleProgressRow` rows in three groups: **This Module** (the first incomplete module = the one Dive Back In points at), another `Divider`, **Up Next** (the incomplete modules after it), **Completed** (curriculum order); each group hides when empty. Lock state comes from `getLockedModules()` in `moduleData.js` (the cascade previously inlined in `Dashboard.jsx`, now shared along with `isModuleComplete()` so Home and the Modules tab can't disagree). Sequential mode: Up Next is exactly the locked modules, wrapped -- heading included -- in one initially-invisible container (`p:2`/`m:-2`, so everything stays aligned when invisible) whose hover state is an **underlay** tint plus a small "Finish Module N to unlock these" label on the heading's own line -- per direct user direction NOT an overlay/scrim, so locked rows stay expandable. All-modules mode: nothing is locked, so Up Next is just the remaining incomplete modules as normal live rows, no container (assumption, flagged to the user -- Up Next was described as "reserved for inaccessible modules", but hiding accessible incomplete modules entirely seemed wrong). **Locked `ModuleProgressRow` (app-wide, Modules tab too) hides its progress bar and "Locked" caption** -- redundant next to the thumbnail's lock glyph -- leaving number+title vertically centered against the thumbnail (ButtonBase's own centered inline-flex does this, no extra layout). Gotcha hit again: a negative margin on a direct child of a spacing `Stack` gets wiped by Stack's margin-reset rule -- fixed with an extra plain wrapper `Box`, same pattern as the TipExample fix.
 
 - **"Read" = 85% scrolled, and Dive Back In resumes the last-visited chapter (2026-10-05, per direct user direction).** `useReachedEnd` (run by every chapter page) now marks a chapter read once the viewport's bottom edge passes 85% of the pane's scroll height (`DEFAULT_READ_FRACTION`, still with the 1.5s dwell) instead of within 24px of the very bottom -- so skipping the References list doesn't block completion. The same hook also records the chapter as last-visited on mount (`recordChapterVisit` -> localStorage `nest-last-visited-chapter`, exposed as `lastVisited` from `useViewedChapters`; the user-menu reset clears it too). `getResumeTarget()` in `moduleData.js` replaced Home's old `getNextUp` (which always returned the earliest unread gap in the whole curriculum): last-visited chapter if unread -> else the next unread chapter after it, wrapping around -> else first unread overall -> else the first built chapter; chapters in locked modules (sequential mode) are never candidates. `HomeModuleStack`'s "This Module" uses the same call so it always matches the card, and the card says "Dive Back In" as soon as any chapter has been opened (not only once one's been read).
 
@@ -255,3 +255,217 @@ From the post-meeting tray notes (`../docs/todo.md`).
 - **Info button (instead of the Make's hover):** an ⓘ icon button in each card's corner opens a popover with one serving's Nutrition Facts. It reuses `PlateNutritionLabel`, which now takes `subtitle`/`amountLabel` and drops the Target column when no `challenge` is passed. The popover also shows the serving weight, the calorie split (carbs/protein/fat %) and a link to the USDA FoodData Central entry. Level 2 foods have no `fdcId`, so their source line says the values are the Make prototype's and haven't been reviewed.
 - **Hover preview (added the same day):** hovering the ⓘ with a mouse (`pointerType === 'mouse'`, so a tap doesn't flash it) shows the same card in a `Popper`, which has no backdrop or focus trap, so it doesn't flicker. A 150 ms close delay lets the pointer move into the card to reach the USDA link. Clicking still opens the dismissable `Popover` and closes the preview.
 - Verified in Playwright at 1400 and 390: all cards 208px (210 with the 2px on-plate border), the stepper adds and removes servings, focus returns after removal, the card opens with the right values, and no console errors. The page at 390px overflows horizontally on the intro too, so that comes from the app shell, not the tray.
+
+## 2026-11-16 — Spice Explorer (`#/lab/spice-explorer`)
+
+Built from Figma frame `1593:50423` ("Spice Explorer"), per the user, as an isolated `/lab` page like the Plate Builder (no links to it, outside the progress model).
+- **Data:** 77 spices generated by `scripts/spice-explorer/build_spices.py` into `src/spice-explorer/spices.generated.json`. It uses the 30 JSON files (newer, with reference URLs) and parses the 47 other top-level PDFs. The README there has the source precedence, cleanup, corrections (Cardamon → Cardamom) and the duplicates kept as two entries.
+- **Filters:** Cuisine (with its own search), Type and Flavor, as in the design, **derived by keyword matching** from the copied text (rules + audit table in the script). Within a group options are OR'd; groups are AND'd; a fully checked group doesn't filter. Pairings, Medicinal Interaction, Storage and Brand are left out: every source lists all five pairing groups, and none has storage, brand or medication-interaction data. The design's "Spices / Herbs" group held copy-pasted cuisine items, so it's left out too (the top search covers it).
+- **Components** (`src/spice-explorer/`): `SpiceCard` (96px photo, tinted strip, #727272 @ 22% hover overlay), `SpiceHoverCard` (the design's pop-up; mouse only, 350 ms dwell), `FilterPanel` (ListItem/Simple headers with −/+ collapse, Select/Deselect All with an indeterminate state, inset #fffdfa option box), `SpiceDetailDialog`, `SpicePhoto`. The page (`pages/SpiceExplorerLab.jsx`) adds the tab strip (only Spice Explorer enabled), title, search, a sticky filter aside from `md` up and a left Drawer below it.
+- **Tokens:** `spiceTokens.herb` (Global/bgHerb, textPrimary-herb, textSecondary-herb), `orange25Card` (#fdf5e8, the Spice Card's bound SPICE-Edu-Orange/25, which differs from the chapter pages' swept #fef8f0), `borderLight`, `borderMild`. Card tint follows the type the source names first: herb green, spice orange, seasoning/blend #fffbeb (unbound in the design). Noto Sans 300/400 added to the font link (the hover card and Select All rows use them).
+- **Hover card rows:** the design bound them to the old spreadsheet's columns C/P/O/S. They now show type, derived cuisines, the flavor text's first sentence and example recipes, 2 lines each.
+- **Not in the design:** the detail view (a Dialog at `#/lab/spice-explorer/<id>`, so profiles deep-link). It shows every source field verbatim, with Paragraph label/body pairs, a ComparisonTable for pairings and a ReferenceList. References stay in source order (they're mostly Kew/USDA/PubMed titles without authors). Cards show the bare binomial (`shortScientificName`), and the dialog shows the full name with authority and family.
+- **Photos:** the 32 Figma card photos were saved (`download_assets` per card) to `public/images/spice-explorer/<id>.jpg`, at 1200px. Amchur and Ehuru photos serve both duplicate entries; "Chamomille" (*Matricaria recutita*) is German chamomile. The other 43 spices show a dashed-orange placeholder. Figma's Cilantro and Coriander cards share one photo, and its Anise/Black Pepper/Brown Mustard cards all say *Cinnamomum verum*; the app uses the source data instead.
+- Verified in Playwright at 1400, 1240, 800 and 390: 77 cards, 4 per row at 1240+, 3 at 800, every image loads, no console errors or failed requests. The hover card is 269px wide; filtering, cuisine search, the top search (matches alternate names, e.g. "kalonji" → Charnushka, Nigella), the dialog, Escape back to the grid and a deep link all work. At 390 the page overflows by 206px, but the global header causes it (same on the Plate Builder).
+
+## 2026-12-14 — Home: one plain module list
+
+From the 2026-11-02 meeting (`../docs/todo.md`). `HomeModuleStack` no longer groups modules into "This Module" / "Up Next" / "Completed" (with the sequential-mode hover underlay on Up Next). It's now one list under a "Modules" overline, every module in curriculum order, using the same `ModuleProgressRow` rows as the Modules tab: each row still shows its progress, checkmark and lock (`getLockedModules`), and locked rows stay expandable. The Dive Back In / Get Started card above it is unchanged. Stale "This Module" comments in `Home.jsx` and `moduleData.js` updated.
+- Verified in Playwright at 1400, 800 and 390: one "Modules" heading, all 6 modules in order, no "This Module"/"Up Next" text, no console errors or failed requests, no overflow at 1400/800 (the known 206px overflow at 390 is the global header's).
+
+## 2026-12-14 — Plate Builder food icons: audit (step 1 of the icon plan)
+
+The user imported a licensed food icon set into Figma ("Icon Production" page, `3891:17187`, 276 named icons; the license allows edits). Plan approved: keep tray icons upright and all one size; draw plate portions top-down, showing only the eaten part in the serving's form and sized to one serving; Claude writes the SVGs and the user reviews in Figma.
+- **Export:** `download_assets` (svg) on the `icons` frame keeps each icon as a named `<g>`. It's split per icon with a headless browser (`getBBox`) into `scripts/plate-builder-art/source/`, which is gitignored as raw licensed art. In the set, outlines are filled shapes, not strokes: `#2D2B29`, measured at 3 units on a ~104-unit icon by rasterizing and taking the modal run length. Tokens are in `style.json`.
+- **Audit:** `foods.mjs` maps the 101 game ids to 91 visual foods.
+  - Tray icons: 41 as-is, 23 adapt, 27 new.
+  - Plate portions: 1 as-is, 10 adapt, 24 reorient, 56 new.
+  - 15 regional foods need reference photos.
+  - Footprints in cm with a stated basis give `plateSize`, which will replace `PORTION_WIDTH`.
+  - `audit.mjs` validates coverage and writes `docs/plate-builder-icon-audit.md`.
+- **Review board:** `3893:13118`, below the set. One card per visual food shows the tray source icon (dashed red NEW if none) and the footprint drawn to scale on a 125 px mini plate (5 px/cm).
+
+## 2026-12-14 — Plate Builder food icons: batch 1 (proteins) and game wiring
+
+- Drew 13 protein visuals (`draw/batch1-proteins.mjs`), each with an upright tray icon and a top-down plate portion. After the first preview, I redrew the plate portions for chicken (fanned slices), black beans (bigger beans on a lighter bed) and lentils, which read as specks at game size. Coordinates are rounded to 0.1.
+- `build.mjs` now ships the output: it copies `out/` to `src/assets/plate-builder/foods/` and writes `src/plate-builder/foodArt.generated.js`. That file holds `FOOD_ICONS[id] = {tray, plate, plateSize, aspect}` (plateSize = footprint cm / 25) and `DRINK_IDS`. Never hand-edit it.
+- `FoodArt` (FoodTray.jsx) takes `foodId` and uses the tray icon at 86% of the tile, the same size for every food. `PlateView` sizes each portion by `plateSize` and the drawing's aspect ratio, falling back to the category blob and `PORTION_WIDTH`.
+- Drinks (`DRINK_IDS`) never go on the plate. A `DrinkCaddy` in the plate box's bottom-right corner stacks each drink's tray icon at 12% of the plate size, with a count badge when the drink has more than 1 serving (per the user). The drink icons themselves are still group placeholders until the drinks batch is drawn.
+- Verified with Playwright at 1400 and 900: 6 portions plus 2 drinks, 0 broken images, no console errors, no horizontal overflow.
+
+## 2026-12-14 — Plate Builder food icons: batches 2–6 and the review page
+
+- Five parallel passes drew batches 2–6 (`draw/batch2-grains.mjs` … `batch6-toppings.mjs`). 76 of the 91 visuals are now drawn, and lint is clean. The 15 regional foods wait for reference photos. `draw/preview-batch.mjs <batch> <dir>` renders and lints a single batch into a scratch folder without touching `out/` or the app, so batches can be worked on at the same time.
+- `build.mjs` now also writes `REVIEW_VISUALS` (every visual, drawn or not, with group, buckets, "as served" note and footprint) into `foodArt.generated.js`.
+- New isolated dev page `#/lab/plate-builder/icons` (`src/pages/PlateIconReviewLab.jsx`). It shows one card per visual: the tray icon, the plate portion to scale on a 200 px mini plate (= 25 cm), and captions. Each card has its own comments. A "Start group comment" mode lets the user check cards (or a whole section) and write one comment that applies to all of them. Comments are edited and deleted in place.
+- **Persistence:** under `npm run dev`, a dev-only Vite middleware (`vite.config.js`, `apply: 'serve'`) saves comments to `scripts/plate-builder-art/review-comments.json` so Claude can read them from disk. localStorage is the fallback.
+- Verified with Playwright: single and group comments save to the file, 152 images and 0 broken, no console errors, no overflow. The game with all icons: 0 broken images, no overflow at 1400 and 900.
+
+## 2026-12-14 — Plate Builder food icons: first review round (22 comments)
+
+- **Soft piles:** new shared `pile()` in `draw/lib.mjs`, used for rice, quinoa, lentils, beans, peas, oatmeal, cottage cheese and scrambled eggs. Per the user's comment, the mass carries the texture:
+  - a scalloped edge with bumps the size of one piece
+  - a light top and a shadowed lower side
+  - tone-on-tone pieces sunk into the mass
+  - partial ink arcs
+  - only a few whole pieces on the crown
+- `sourcePlate()` reuses a set icon as a plate portion (the cookie). Big pile textures overran the 12 KB lint budget; `batch2-grains.mjs` exports `compactTones()`, which merges unoutlined ellipses into one path per color.
+- Fixed the rest per comment: symmetric arrangements (vegetables, walnuts), the corn cob (it looked like a honeycomb bar: now a shaded cylinder), cooked spinach, pepper strips with pith, and color consistency (bacon, salmon, ham, apple, jam, olive oil). Swaps: the samosa tray uses the plate drawing; string cheese is shown in its wrapper.
+- Review page: comments now carry Claude's `reply` and a status: open → addressed ("Changed: check it", with Looks good / Still needs work) → resolved. There's a "Changed: check" filter, and the page re-reads the file on focus. The dev save endpoint merges, so a page opened before Claude replied can't overwrite the replies.
+
+## 2026-12-14 — Plate Builder: "On my plate" tray tab and nutrition info on plate portions
+
+- `FoodTray` has a two-tab switch, "All foods" / "On my plate (N)", per the user. "On my plate" renders the same `TrayTile`s (steppers and info button) for only the foods with servings, in the order they were added, so both views always agree. It hides the category chips and shows an empty-state line when the plate is empty.
+- The popover that opens when you tap a portion (or a drink in the caddy) has the tray tiles' ⓘ button. It expands the same `FoodInfoCard` (now exported from `FoodTray.jsx`) inside the popover.
+- Verified with Playwright: tab count, cross-view stepper sync, Nutrition Facts in the portion popover, no console errors, no overflow.
+- Popover fix: the portion popover's paper had `position: relative; width: auto`, which overrode MUI's absolute positioning and stretched it across the page. Removed; it is 220 px wide (280 px with Nutrition Facts open).
+
+## 2026-12-15 — Plate Builder: stage spacing and drinks caddy position
+
+- The gap between the plate and the targets window grew from 16 to 40 px (side-by-side layout only; stacked stays 16), per the user.
+- The drinks caddy moved from the plate box's bottom-right corner to its top-right, stacking downward.
+
+## 2026-12-15 — Plate Builder: header cleanup and bottom action bar
+
+From a header audit the user approved:
+- **Submit moved to the bottom**, under the food tray, as "Submit plate", with a live "N servings on your plate" or "Add at least one food to submit" line beside it.
+- **Clear plate** at the bottom left. Once cleared it turns into "Undo clear" until a food is added.
+- **"All challenges"** back link above the eyebrow (`onExit` from `PlateBuilderLab` returns to the intro).
+- **Hints are now an inline panel** (a Collapse under the description, with a close button) instead of a popover, so the tip stays open while you build. The button sits on the title row, in sentence case with a lightbulb icon. It is labelled "Helpful tip" on Level 1 and "Hints" on Level 2, filled while open.
+- Deferred by the user: the Proportion-row note in the tip, and the targets window clipping 3 of 6 targets.
+
+## 2026-12-15 — Plate Builder: one group per food, growth kinds, ½ steps, plate-method zones
+
+Plan and rationale: `docs/plate-builder-portion-scaling.md`. Decided by the user: plate-method zones, a cap of 4 drawn servings, bowls on the plate, and "main event" items (salmon, corn, potatoes) that add whole items.
+- **Spec:** `foods.mjs` has `GROWTH` (kind, optional zone override, condiment hosts) and `HALF_STEP` (servingSize patterns). The audit validates both and adds a Growth column. `build.mjs` writes `FOOD_GROWTH` for every game id.
+- **Layout:** `src/plate-builder/plateLayout.js` is pure and deterministic.
+  - One group per food, composed from copies of the one-serving drawing by kind. Mound, container and condiment scale instead.
+  - Zones: vegetables on the left half, protein top right, grains and starches (including starchy vegetables) bottom right, everything else at the top edge.
+  - Placement: each group goes to the best spot on a grid of candidates, then the layout relaxes. A group can be turned 90°. Condiments sit on their most recently added host's edge.
+  - On an overfull plate, food overlaps; nothing is shrunk.
+- **PlateView:** one click target per food ("Green Beans, 2 servings on your plate…"). It animates moves and plays a grow pulse on each change (both off under reduced motion), and shows a ×N badge past 4.
+- **½ steps:** `portions.js` provides `stepOf`, `formatQty` and `servingsLabel`. A food always goes on as one whole serving; after that the steppers move by its step. Labels read "1½ servings", the tray shows "1½", and the caddy badge shows "½".
+- Verified with Playwright at 1400 and 900 px: deterministic layout, no overlap on normal plates, butter on the toast's edge, ½ potato and corn, juice ½ in the caddy, results sheet, no console errors, no overflow.
+- **Known:** `bacon` is "2 slices" in one level and "3 strips" in the other, but the drawing shows 3.
+
+## 2026-12-15 — Plate Builder: zones sized to the plate's contents, spring layout
+
+- Per the user, zones are now contingent. Each zone present gets a slice of the plate in proportion to its food's area, kept in the plate-method arrangement and rotated toward the preferred spots. A zone's slice is split among its foods in add order, and each food is anchored at its sub-slice's centroid. A vegetables-only plate uses the whole plate.
+- Placement is no longer greedy: greedy placement let one food take another's spot, which cascaded into swaps. Each food now starts at its anchor and relaxes with springs (overlap push, anchor pull, rim clamp), so each addition shifts things gradually. The transitions animate it.
+- Long items tilt continuously to follow the rim (fading near the centre) instead of turning a whole 90°, which had made the green beans flip.
+- Verified: a five-step sequence (broccoli → beans and carrots → salmon → rice → more rice and broccoli) moves gradually; deterministic; full UI check passes at 1400 and 900 px.
+
+## 2026-12-15 — Plate Builder: a real drawing per serving amount (user review via transcript)
+
+The user's review of the runtime version found six problems:
+- scaling a pile grew its beans, lentils and grains, and thickened its outline;
+- copied pepper strips read as repeated blocks;
+- ½ bagel was a shrunken two-halves drawing instead of one half;
+- ½ banana and strawberries were smaller pieces instead of fewer;
+- tuna should be a collection of flakes;
+- ½-step foods (bagel, corn) should start at ½.
+
+What changed:
+- **Pipeline:**
+  - Plate drawers can be `plate(W, H, q)` with `quantities: true`; the helpers are `lib.mjs` `grow`, `qSeed`, `pileQ` and `scatterPoints`.
+  - `amounts.mjs` sets the amounts: ½ … 4 for ½-step foods, else 1 … 4.
+  - `build.mjs` writes `<visual>-plate-<q>.svg` per amount (432 files) and `FOOD_ICONS[id].variants = { q: [src, width fraction, aspect] }`, each sized from its own viewBox.
+  - Lint's size budget grows with q.
+  - `vite.config.js` keeps these files out of the JS bundle (`assetsInlineLimit`).
+- **Drawings:** all 72 drawn plate foods were converted by six parallel agents, one per batch file, following the rules in `docs/plate-builder-portion-scaling.md` §3b:
+  - same piece size and outline at every amount;
+  - a fresh arrangement per amount;
+  - real piece counts;
+  - ½ as the natural piece.
+
+  Two bugs fixed along the way: raspberries rendered black (a colour inside a comment), and the mango cube tops were invisible.
+- **Mismatched servings:** some ids have different servings per level. `foods.mjs` `SERVING_MULT` says how many drawn servings each one is (1 cup rice = 2, 2 cookies = 2, ¼ avocado = ½, 2 bacon slices = ⅔, 1 tbsp butter = 3 pats). The layout picks the nearest drawn amount, and the audit validates the keys.
+- **Game:** ½-step foods go on at ½. The review page has per-card serving chips that show each amount's drawing to scale.
+- Verified: game at 1400 and 900 px (½ corn with a cut face, whole-item salmon and corn, same-size pieces), the review page (73 chip groups, 0 broken images), no console errors, no overflow.
+- **Known:**
+  - Granola bars at 2–4 servings are 18–35 KB; the cookie is about 17 KB because of the set art.
+  - Some tray icons are very large (spinach tray 343 KB): this predates today, and it's worth simplifying.
+- Corn kernels took three rounds of user feedback:
+  1. They were far too separated.
+  2. They should share borders, not each have an outline.
+  3. They read as square tiles: real kernels vary in height, and their curved sides bulge over their neighbours, more so for the rows facing the viewer.
+
+  `cornEar()` now draws kernels as rounded, outlined pillows, each with its own height, from the rows at the ear's edges to the rows facing the viewer, so nearer kernels lap over and hide the farther ones' borders. Taller kernels stand further out, and slanted kernels show their side, which pushes their outline outward. The cob core is drawn narrower so the kernels bring the outline back to the ear's footprint.
+  - Round 4 (user: kernels too large for the cob): about 1.35× the columns and rows (9 rows across the visible half), same cob and technique. Corn files are now 13–89 KB (½ to 4 ears), because each kernel is its own shape.
+
+## 2026-12-15 — Plate Builder: amount labels, quieter submit hint, goal pills
+
+- **Tray tiles show the amount on the plate.** Once a food is on the plate, the tile's serving label turns active (orange 900, semibold) and shows what's there in the serving's own words: corn's first tap shows "½ medium ear", then "1½ medium ears". The plate popover shows the same ("1½ medium ears on your plate", with "1 medium ear per serving" under it).
+  - `src/plate-builder/servingAmount.js` `servingAmount(servingSize, servings)`:
+    - It multiplies the number (written with ½ ¼ ¾) and makes the first counted noun agree ("2 tortillas" × ½ → "1 tortilla").
+    - It scales numbers in parentheses ("1 cup (8 fl oz)" × 2 → "2 cups (16 fl oz)"), but not percentages.
+    - It rephrases two serving sizes that multiplied badly ("1 cup pieces" → "1 cup, in pieces", "1 oz bag" → "1 bag (1 oz)").
+    - It throws on any unknown word.
+  - `node scripts/plate-builder-art/check-amounts.mjs` prints every serving size at 1–5 steps and fails on any it can't phrase.
+  - This replaces `prettyServing()`.
+- **Submit hint:** "Add at least one food to submit" is no longer a line in the bottom bar. With an empty plate, Submit looks disabled (`aria-disabled`, still focusable) and the hint is a tooltip on hover, focus or tap. Tooltip `describeChild` keeps the button's name "Submit plate".
+- **Goal ranges:** each target's goal is now a small tinted pill on the same row as its name ("Calories [Goal 450–700 kcal] … 290 kcal"). The status line under the bar is just "Goal met / Add more / Too much". The Proportion legend has the same pills; in its narrow columns they wrap under the part's name.
+- Verified at 1400 and 900 px: tile and popover labels at ½, 1½; the tooltip on an empty plate; clicking Submit on an empty plate does nothing; no tooltip once food is on; no overflow; no console errors.
+
+## 2026-12-15 — Plate Builder: drawings match their serving labels
+
+The user noticed that baby carrots ("about 8") showed 4–5 carrots and that bacon didn't match its label either. I audited every serving size that names a count or a whole fruit against its drawing.
+- **Servings that differ by level now get their own exact drawings.** `amounts.mjs` adds each `SERVING_MULT` amount (e.g. bacon "2 slices": ⅔, 1⅓, 2, 2⅔ of the 3-strip drawing). The layout caps by game servings (4), not drawn servings, so the "2 cookies" serving draws up to 8 cookies and 1-cup rice up to 8 half-cups.
+  - Before this, a multiplier picked the nearest existing drawing: bacon "2 slices" showed 3 strips, ¼ avocado showed a 4-slice half.
+  - New `SERVING_MULT` entry: baby carrots "about 8" = 8⁄5 of the 5-carrot ½-cup drawing.
+  - Dropped butter's "1 tbsp = 3 pats": the drawn pat is tbsp-sized, and both labels count one piece.
+  - The review page's serving chips use `formatNumber` (now with ⅓ ⅔).
+- **Counts raised to the footprint's own basis:**
+
+  | Food | Was | Now |
+  |---|---|---|
+  | Almonds | 7 | 23 (label "1 oz (23 nuts)"), as a heap |
+  | Walnuts | 5 halves | 14 halves (1 oz) |
+  | Banana | 6 coins | 18 coins per banana (½ = 9), drawn as 3 coin variants in `<defs>` + `<use>`; files 2–5 KB |
+  | Orange | 6 segments | 10 segments |
+  | Apple | 4 wedges | 8 wedges per apple, in a tighter fan |
+
+  - Avocado draws 4 slices per ½ avocado, so ¼ avocado is a fan of 2.
+- **Checked and already right:** deli turkey (3 slices), hard-boiled egg (2 halves), corn tortillas (2), toast (1 slice), bagel (2 halves), string cheese, granola bar, samosa, American cheese (1 each), gummy bears (10), scrambled eggs (a 2-egg heap).
+- **Verified:** in the app, each Level 1 / Level 2 serving picks the matching drawing at ½, 1, 2 and 4 servings. The game has no errors or overflow. Lint is clean.
+
+## 2026-12-15 — Plate Builder Game: nav band, challenge intro modal, Level 1 only (user meeting transcript)
+
+- **Level 2 removed from this game:** it is deferred to its own, separate page. `GAME_CHALLENGES` (Level 1 only) drives the intro and the lab page. Level 2's data (`CHALLENGES`, `FOODS`, `NUTRIENTS`) stays in `plateBuilderData.js` for that page.
+  - The intro page no longer shows the Level 2 section.
+  - The chip is now "Level 1 · 3 challenges".
+  - The title is "Plate Builder Game".
+  - The body example "a plate that helps keep blood sugar steady" became "a balanced dinner after a busy day", a Level 1 challenge.
+  - The test-build flag dropped its Level 2 and "colored shapes" sentences.
+- **Nav band:** `GameNavBand` (in `PlateBuilderGame.jsx`) is a tinted strip across the top of the game panel, outside the scroll, holding "← All challenges" and "Level 1 · Challenge N of 3" with the pips. It is navigation within the level only; chapter navigation stays in the footer. The game header now starts at the challenge title.
+- **Challenge intro modal** (`ChallengeDialogs.jsx`): every challenge opens with a dialog over the game, with the scrim covering the game panel only. It shows the eyebrow, title, character and goal, then "Your targets" in large type: each meter's range from `formatTarget` (the same as the panel) and the three calorie-share ranges. The button is "Let's go"; Escape also proceeds.
+- **"Before you play":** the scenario doc's disclaimer, verbatim, is no longer a box on the intro page. It is a dialog shown once per visit, right after the first challenge's intro. It has an "I understand" button and can't be dismissed with Escape or the scrim.
+- Verified at 1400 and 900 px:
+  - the intro has no Level 2 text;
+  - the flow runs intro → disclaimer → game;
+  - challenge 2 shows its intro but not the disclaimer;
+  - the band shows the challenge number;
+  - "All challenges" returns to the intro;
+  - no overflow and no console errors.
+- "Before you play..." dialog, round 2 (user):
+  - The title now has an ellipsis.
+  - The body is smaller (`body2`, secondary) in three paragraphs. `GAME_DISCLAIMER_PARAGRAPHS` splits the doc's text at sentence ends only, so it stays verbatim.
+  - A faint place setting (fork, a small plate of salmon, broccoli, brown rice and cherry tomatoes, knife; 45% opacity, aria-hidden) sits between the text and the button.
+  - "I understand" is disabled for 4 s (`READ_DELAY_MS`) while a fill sweeps across it, then takes focus. With reduced motion the fill is skipped but the wait isn't.
+  - Verified: a click at 1.5 s does nothing; the button unlocks at 4.0 s, is focused, and Enter closes the dialog.
+- "Before you play..." dialog, round 3 (user):
+  - The button no longer fills up. It has the standard disabled look, with a small progress bar (96 × 4 px, absolutely placed under the label, so nothing moves) that fills over 4 s; then the button turns active.
+  - It no longer grabs focus when it unlocks: that showed MUI's dark focus style. It is the dialog's only control, so it's one Tab away.
+  - The place setting became a row of five tray icons, one per food group and each a distinct color: broccoli (green), strawberries (red), salmon (orange), whole-wheat bread (brown), Greek yogurt (purple bowl). They are 44 px, each tipped −9° to 10° and nudged ±3 px.
+  - Round 4: a sixth icon, corn on the cob (yellow), added after the salmon, so the row runs green, red, orange, yellow, brown, purple.
+  - Round 5: more space around the icon row (32 px above and below). A 60% opacity version was tried and dropped; the icons stay at full opacity.
+
+## 2026-12-15 — Plate Builder Game: brief on demand, steady tray, "Food options"
+
+- **Story paragraph removed from the game page** (user: players care about the targets). The character and goal now appear only in the challenge brief. The title row keeps a little space under it (`pb: 1`).
+- **Info button** beside the challenge title (aria-label "Challenge brief") reopens `ChallengeIntroDialog` with `reopened`. Its button reads "Return to challenge" and closes without touching the plate. `briefReopened` is kept after close, so the label doesn't flip during the fade-out.
+- **Tray:**
+  - The "All foods" tab is now "Food options".
+  - The tray body is measured in Food options (filter chips + tile row, via a ResizeObserver) and that height is held in On my plate, so switching tabs never resizes the tray: 308 px in all three states at 1400 and 900.
+  - The empty On my plate view (`EmptyPlateState`) is a dashed slot filling that space: a small empty-plate mark, "Your plate is empty", one line of help and a "Browse food options" button that switches back.
+- Verified: no story text on the page; tab labels; constant tray height; "Browse food options" switches tabs; the brief reopens and returns with the plate intact; no overflow; no errors.
