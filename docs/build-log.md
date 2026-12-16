@@ -531,3 +531,16 @@ The user noticed that baby carrots ("about 8") showed 4–5 carrots and that bac
 - Verified at 1400px, both directions plus leaving; no errors.
 - **Outline jump fix:** the overlay is keyed on the food id. One shared element had inherited the groups' 220ms `MOVE` transition, so moving between foods slid the outline from one to the other. Verified: 30ms after switching, the outline is already on the new food.
 - **Action row:** removed the "N servings on your plate" text next to the submit button, and the buttons now read "Submit Plate", "Clear Plate" and "Undo Clear" (user, 2026-12-16).
+
+## 2026-12-16 — Committed and deployed
+
+- **Commit:** `a507d8d` covers all the 2026-12-16 Plate Builder work above.
+- **Pushes:** `origin` main, and `ncsa` `nest-curriculum-frontend`.
+- **Deploy:** `npm run deploy`. Verified on the live URL with a hard reload:
+  - The review box is gone and the NEST Home link is disabled.
+  - The brief shows the persona context.
+  - There are 15 coming-soon tiles.
+  - The hover outline draws.
+  - The buttons read "Submit Plate" and "Clear Plate".
+  - No console errors and no failed requests.
+- Still uncommitted: the three stray test screenshots in `src/plate-builder/`.
