@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import Box from '@mui/material/Box';
+import Divider from '@mui/material/Divider';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import Typography from '@mui/material/Typography';
 import { spiceTokens } from '../theme';
 import { FOOD_ICONS } from './foodArt.generated';
 import { GAME_DISCLAIMER_PARAGRAPHS, PROPORTION_PARTS, formatTarget } from './plateBuilderData';
+import { GoalPill, PART_COLOR } from './TargetsWindow';
 
 // Both dialogs sit over the game panel only (user, 2026-12-15: "the game page
 // with a scrim on it and a modal"): `container` is the panel, and the dialog
@@ -21,15 +23,60 @@ const inPanel = (container) => ({
   },
 });
 
-// One target, big: the label, then its goal range as the headline.
+// The brief foreshadows the targets panel (user, 2026-12-16): each goal
+// sits in the same pill container the game's meters use, just larger.
 function TargetLine({ label, goal }) {
   return (
-    <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 2, py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
       <Typography sx={{ fontSize: '1rem', fontWeight: 500 }}>{label}</Typography>
-      <Typography sx={{ fontSize: '1.25rem', fontWeight: 600, color: spiceTokens.orange[900], textAlign: 'right' }}>{goal}</Typography>
+      <GoalPill size="large">{goal}</GoalPill>
     </Box>
   );
 }
+
+// The Proportion target, foreshadowing the game's ProportionMeter: a
+// stacked bar in the same part colors and a legend of swatches with goal
+// pills. No card of its own (user, 2026-12-16): it sits in the brief's
+// tinted targets container. The legend is one left-aligned row of three
+// tight groups (swatch and name, range pill under them). The bar shows the middle of each goal range, scaled
+// to 100%, as a picture of a balanced split; it carries no numbers, since
+// the goals are ranges (the legend gives them).
+function ProportionBrief({ targets }) {
+  const mids = PROPORTION_PARTS.map((p) => (targets[p.key].min + targets[p.key].max) / 2);
+  const sum = mids.reduce((a, b) => a + b, 0);
+  return (
+    <Box>
+      <Typography sx={{ fontSize: '1rem', fontWeight: 500 }}>
+        Proportion{' '}
+        <Box component="span" sx={{ fontWeight: 400, color: 'text.secondary', fontSize: '0.875rem' }}>share of calories</Box>
+      </Typography>
+      <Box
+        role="img"
+        aria-label={`A balanced split: ${PROPORTION_PARTS.map((p) => `${p.label} ${targets[p.key].min}–${targets[p.key].max}%`).join(', ')}`}
+        sx={{ display: 'flex', gap: '2px', height: 16, my: 1 }}
+      >
+        {PROPORTION_PARTS.map((p, i) => (
+          <Box key={p.key} sx={{ width: `${(mids[i] / sum) * 100}%`, bgcolor: PART_COLOR[p.key], borderRadius: '4px' }} />
+        ))}
+      </Box>
+      <Box aria-hidden sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2, rowGap: 1 }}>
+        {PROPORTION_PARTS.map((p) => (
+          <Box key={p.key} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 0.5, minWidth: 0 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+              <Box sx={{ width: 10, height: 10, borderRadius: '2px', bgcolor: PART_COLOR[p.key], flexShrink: 0 }} />
+              <Typography sx={{ fontSize: '0.875rem', fontWeight: 500 }}>{p.label}</Typography>
+            </Box>
+            <GoalPill size="medium">{targets[p.key].min}–{targets[p.key].max}%</GoalPill>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  );
+}
+
+// Joins a paragraph's last two words with a no-break space, so its last
+// line never holds a single word.
+const noOrphan = (text) => text.replace(/ (\S+)$/, '\u00a0$1');
 
 // The challenge intro: shown over the game every time a challenge starts.
 // It names the challenge and lists the targets to aim for, in larger text
@@ -46,42 +93,36 @@ export function ChallengeIntroDialog({ open, challenge, container, onGo, reopene
       <Typography variant="h6" component="p" sx={{ color: spiceTokens.orange[900], mb: 0.5 }}>
         Level {level.number} · Challenge {levelIndex + 1} of {level.challenges.length}
       </Typography>
-      <Typography id="challenge-intro-title" variant="h2" component="h2" sx={{ mb: 1.5 }}>
+      <Typography id="challenge-intro-title" variant="h2" component="h2" sx={{ mb: 1 }}>
         {isMeal ? challenge.name : `${challenge.name} plate`}
       </Typography>
-      <Typography variant="body1" sx={{ mb: 2.5 }}>
-        {isMeal ? (
-          <>
-            <Box component="span" sx={{ fontWeight: 500 }}>{challenge.character}.</Box> {challenge.goal}
-          </>
-        ) : (
-          challenge.description
-        )}
+      {/* Level 1: the persona's context line (user, 2026-12-16). A call to
+          action sentence was tried under it and dropped: all three read
+          alike. No lone word on the last line (user, 2026-12-16): the
+          last two words are joined by a no-break space, which works in
+          every browser; `textWrap: pretty` improves the rest where
+          supported. */}
+      <Typography variant={isMeal ? 'body2' : 'body1'} color={isMeal ? 'text.secondary' : undefined} sx={{ mb: 2.5, textWrap: 'pretty' }}>
+        {noOrphan(isMeal ? challenge.context : challenge.description)}
       </Typography>
-
-      <Typography variant="h6" component="h3" sx={{ fontSize: '0.75rem', color: 'text.secondary', mb: 0.5 }}>
-        Your targets
-      </Typography>
-      <Box sx={{ mb: 3 }}>
-        {meters.map((n) => (
-          <TargetLine key={n.key} label={n.label} goal={formatTarget(challenge.targets[n.key], n.unit)} />
-        ))}
-        {hasProportion && (
-          // The Proportion target: how the plate's calories split, three ranges
-          <Box sx={{ py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
-            <Typography sx={{ fontSize: '1rem', fontWeight: 500, mb: 0.5 }}>Share of calories</Typography>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
-              {PROPORTION_PARTS.map((p) => (
-                <Typography key={p.key} sx={{ fontSize: '1rem' }}>
-                  {p.label}{' '}
-                  <Box component="span" sx={{ fontSize: '1.25rem', fontWeight: 600, color: spiceTokens.orange[900] }}>
-                    {challenge.targets[p.key].min}–{challenge.targets[p.key].max}%
-                  </Box>
-                </Typography>
-              ))}
-            </Box>
-          </Box>
-        )}
+      {/* The targets sit in a lightly tinted container (user, 2026-12-16).
+          Orange/25 is a shade lighter than the Neutral-A/25 of the goal
+          pills, so they still stand out on it. */}
+      <Box sx={{ bgcolor: spiceTokens.orange[25], borderRadius: 2, p: 2, mb: 3 }}>
+        <Typography variant="h6" component="h3" sx={{ fontSize: '0.75rem', color: 'text.secondary', mb: 1.25 }}>
+          Your targets
+        </Typography>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+          {meters.map((n) => (
+            <TargetLine key={n.key} label={n.label} goal={formatTarget(challenge.targets[n.key], n.unit)} />
+          ))}
+          {hasProportion && (
+            <>
+              <Divider />
+              <ProportionBrief targets={challenge.targets} />
+            </>
+          )}
+        </Box>
       </Box>
 
       <Button variant="contained" size="large" disableElevation fullWidth onClick={onGo} autoFocus>

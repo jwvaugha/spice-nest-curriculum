@@ -92,7 +92,7 @@ export default function PlateBuilderLab() {
 
   return (
     <>
-      <DashboardBackLink />
+      <DashboardBackLink disabled />
       <Box sx={{ display: 'flex', height: `calc(100vh - ${HEADER_HEIGHT + BACKLINK_HEIGHT}px)` }}>
         <Sidebar moduleNumber={1} moduleTitle="Foundations of Nutrition" items={sidebarItems} />
 

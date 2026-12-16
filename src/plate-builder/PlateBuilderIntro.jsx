@@ -20,22 +20,6 @@ const BORDER_LIGHT = '#e9dbc6';
 // versions of those foods).
 const EXAMPLE_PLATE = { 'baked-salmon': 1, broccoli: 2, quinoa: 1, avocado: 1 };
 
-// Flag in the project's ContentUnderReview style (dashed orange): the
-// Figma annotation itself says this content still needs RDN review.
-function ReviewFlag() {
-  return (
-    <Box sx={{ border: '1px dashed', borderColor: '#bd5116', borderRadius: 1, bgcolor: '#fff8ee', p: 2, mb: 4 }}>
-      <Typography sx={{ fontWeight: 700, fontSize: '0.6875rem', color: '#924511', textTransform: 'uppercase', letterSpacing: '0.05em', mb: 0.75 }}>
-        Test build · Content under review
-      </Typography>
-      <Typography sx={{ fontSize: '0.8125rem', color: '#924511' }}>
-        This page isn&apos;t linked from anywhere in the app. The scenarios come from the team&apos;s scenario
-        document, with foods from USDA FoodData Central. None of it has been reviewed by a registered dietitian yet.
-      </Typography>
-    </Box>
-  );
-}
-
 // The "Before you play" disclaimer is a dialog after the first challenge's
 // intro (ChallengeDialogs.jsx), not part of this page (user, 2026-12-15).
 
@@ -97,7 +81,6 @@ export default function PlateBuilderIntro({ completed, onStart, stacked }) {
 
   return (
     <>
-      <ReviewFlag />
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 6, flexDirection: stacked ? 'column-reverse' : 'row', pb: 4 }}>
         <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}>
           <Typography variant="h6" component="p" sx={{ color: spiceTokens.orange[900] }}>Interactive · Module 1</Typography>

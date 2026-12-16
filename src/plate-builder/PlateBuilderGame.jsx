@@ -88,6 +88,9 @@ export default function PlateBuilderGame({ index, plate, setPlate, onSubmit, onS
   // ½-step foods go on as ½ (one bagel half, half an ear of corn: user,
   // 2026-12-15); every tap or + adds one step.
   const stepFor = (id) => stepOf(foodById(id, level.foods));
+  // The food under the pointer (or focus), on the plate or in the tray:
+  // outlined on the plate, and its tray card darkens while it's on the plate.
+  const [hoverId, setHoverId] = useState(null);
   const add = (id) => { setCleared(null); setPlate((p) => ({ ...p, [id]: (p[id] || 0) + stepFor(id) })); };
   const clearPlate = () => { setCleared(plate); setPlate({}); };
   const undoClear = () => { setPlate(cleared); setCleared(null); };
@@ -190,19 +193,21 @@ export default function PlateBuilderGame({ index, plate, setPlate, onSubmit, onS
           foods={level.foods}
           emptyHint="Tap a food below to add it"
           onPortionClick={(id, anchor) => { setPortion({ id, anchor }); setPortionInfo(false); }}
+          highlightId={plate[hoverId] > 0 ? hoverId : null}
+          onHover={setHoverId}
         />
         <Box sx={{ width: stacked ? '100%' : 'auto', flex: stacked ? 'none' : 1, minWidth: 0, display: 'flex' }}>
           <TargetsWindow challenge={challenge} totals={totals} servings={servings} />
         </Box>
       </Box>
 
-      <FoodTray plate={plate} onAdd={add} onChange={change} foods={level.foods} categories={level.categories} />
+      <FoodTray plate={plate} onAdd={add} onChange={change} foods={level.foods} categories={level.categories} hoverId={hoverId} onHover={setHoverId} />
 
       {/* Bottom bar: clear (with undo) on the left, Submit on the right, under the tray where the plate is built. */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', pt: 1 }}>
         {cleared && servings === 0 ? (
           <Button startIcon={<UndoIcon />} onClick={undoClear} sx={{ textTransform: 'none' }}>
-            Undo clear
+            Undo Clear
           </Button>
         ) : (
           <Button
@@ -212,13 +217,10 @@ export default function PlateBuilderGame({ index, plate, setPlate, onSubmit, onS
             disabled={servings === 0}
             sx={{ textTransform: 'none', color: 'text.secondary' }}
           >
-            Clear plate
+            Clear Plate
           </Button>
         )}
         <Box sx={{ flex: 1 }} />
-        <Typography variant="body2" color="text.secondary" aria-live="polite">
-          {servings > 0 && `${servingsLabel(servings)} on your plate`}
-        </Typography>
         {/* Empty plate: Submit looks disabled but stays focusable, and the
             reason only shows on hover, focus or tap (a tooltip), so it
             doesn't compete with the game for attention. */}
@@ -231,7 +233,7 @@ export default function PlateBuilderGame({ index, plate, setPlate, onSubmit, onS
             onClick={servings === 0 ? undefined : onSubmit}
             sx={servings === 0 ? { bgcolor: 'action.disabledBackground', color: 'action.disabled', cursor: 'not-allowed', '&:hover': { bgcolor: 'action.disabledBackground' } } : undefined}
           >
-            Submit plate
+            Submit Plate
           </Button>
         </Tooltip>
       </Box>

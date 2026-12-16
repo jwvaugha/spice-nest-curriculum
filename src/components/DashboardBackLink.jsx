@@ -23,7 +23,11 @@ import { HEADER_HEIGHT } from '../layoutConstants';
 // GlobalHeader's own height so this bar rests flush beneath it instead of
 // overlapping. Needs an explicit opaque bgcolor since it's no longer
 // scrolling away with the page content behind it.
-export default function DashboardBackLink() {
+// `disabled` (the Plate Builder test build, user 2026-12-16): the strip keeps
+// its height, so the layout constants still hold, but the link turns into
+// greyed-out text. Home has no way back to the lab page, so a tester who
+// left would be stranded.
+export default function DashboardBackLink({ disabled = false }) {
   return (
     <Box
       sx={{
@@ -44,13 +48,15 @@ export default function DashboardBackLink() {
           full Modules list (that's still reachable from there, or via the
           NestNavSwitcher dropdown, in one more click). */}
       <Box
-        component={Link}
-        to="/"
+        {...(disabled
+          ? { component: 'span', 'aria-disabled': true }
+          : { component: Link, to: '/' })}
         sx={{
           display: 'flex',
           alignItems: 'center',
           gap: 0.75,
-          color: 'primary.dark',
+          color: disabled ? 'text.disabled' : 'primary.dark',
+          cursor: disabled ? 'default' : undefined,
           fontWeight: 700,
           fontSize: 13,
           letterSpacing: '0.04em',

@@ -17,23 +17,30 @@ const STATUS_WORDS = { met: 'Goal met', low: 'Add more', high: 'Too much' };
 
 // The goal range, on the same row as the name it belongs to: a small tinted
 // pill, so it reads as the target's spec rather than as more status text.
-function GoalPill({ children, onTint = false }) {
+// The game's pill reads "Aim for …"; the brief's pills hold the range alone
+// (user, 2026-12-16: "Goal" was ambiguous and redundant).
+// `size` 'large' / 'medium': the challenge brief's bigger versions
+// (ChallengeDialogs.jsx), so the brief shows each goal in the container the
+// player will see in the game.
+const PILL_SIZES = {
+  small: { px: 0.75, py: 0, borderRadius: '10px', fontSize: '0.75rem', fontWeight: 500, lineHeight: '18px' },
+  medium: { px: 1, py: 0.25, borderRadius: '14px', fontSize: '0.875rem', fontWeight: 600, lineHeight: '20px' },
+  large: { px: 1.25, py: 0.5, borderRadius: '16px', fontSize: '1rem', fontWeight: 600, lineHeight: '24px' },
+};
+export function GoalPill({ children, onTint = false, size = 'small' }) {
+  const big = size !== 'small';
   return (
     <Box
       component="span"
       sx={{
         display: 'inline-flex',
         alignItems: 'center',
-        px: 0.75,
-        borderRadius: '10px',
+        ...PILL_SIZES[size],
         bgcolor: onTint ? 'common.white' : spiceTokens.neutralA[25],
         border: '1px solid',
         borderColor: 'divider',
-        fontSize: '0.75rem',
-        fontWeight: 500,
-        lineHeight: '18px',
         letterSpacing: '0.2px',
-        color: 'text.secondary',
+        color: big ? spiceTokens.orange[900] : 'text.secondary',
         whiteSpace: 'nowrap',
       }}
     >
@@ -52,7 +59,7 @@ function TargetMeter({ label, value, unit, target }) {
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: '0.875rem', fontWeight: 500, lineHeight: 1.57, letterSpacing: '0.1px', color: 'text.primary' }}>
         <Box sx={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', flexWrap: 'wrap', columnGap: 1, rowGap: 0.25 }}>
           {label}
-          <GoalPill>Goal {formatTarget(target, unit)}</GoalPill>
+          <GoalPill>Aim for {formatTarget(target, unit)}</GoalPill>
         </Box>
         <Box>{formatAmount(value, unit)}</Box>
       </Box>
@@ -74,7 +81,7 @@ function TargetMeter({ label, value, unit, target }) {
 // normal-vision ΔE 37) and kept clear of the green/orange/red status
 // colors. Amber is under 3:1 on white, so every segment is also named in
 // the legend with its % (the relief rule), and in-bar text is dark on it.
-const PART_COLOR = { carbsPct: '#2a78d6', proteinPct: '#eda100', fatPct: '#6250d6' };
+export const PART_COLOR = { carbsPct: '#2a78d6', proteinPct: '#eda100', fatPct: '#6250d6' };
 const PART_INK = { carbsPct: '#fff', proteinPct: '#0b0b0b', fatPct: '#fff' };
 const PART_WORDS = { met: 'on target', low: 'too low', high: 'too high' };
 const PART_GRAMS = { carbsPct: 'carbs', proteinPct: 'protein', fatPct: 'fat' };
@@ -148,7 +155,7 @@ function ProportionMeter({ totals, targets }) {
             <Box>
               <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', columnGap: 0.75, rowGap: 0.25, fontSize: '0.8125rem', fontWeight: 500, lineHeight: 1.5 }}>
                 {p.label} {empty ? '–' : `${Math.round(p.value)}%`}
-                <GoalPill onTint>Goal {p.target.min}–{p.target.max}%</GoalPill>
+                <GoalPill onTint>Aim for {p.target.min}–{p.target.max}%</GoalPill>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                 {!empty && <Box component="img" src={STATUS_ICON[p.status]} alt="" sx={{ width: 12, height: 12 }} />}

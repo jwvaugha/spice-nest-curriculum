@@ -21,6 +21,11 @@ import { servingAmount } from './servingAmount';
 import { stepOf, formatQty, servingsLabel } from './portions';
 
 const BORDER_LIGHT = '#e9dbc6'; // Global/borderLight
+// A tile whose food is on the plate gets the orange border; while that
+// food is hovered (its tile, or the food on the plate) the tile also takes
+// a slightly darker warm background (user, 2026-12-16): Theme/Primary/Main
+// at 10% over white.
+const ON_PLATE_HOVER_BG = '#fcf2ea';
 
 // Game/Food Art: the food's tray icon (scripts/plate-builder-art/, all one
 // size), or the food group's placeholder while its icon isn't drawn yet.
@@ -53,8 +58,15 @@ const STEP_BTN_SX = { width: 28, height: 28, border: '1px solid', borderColor: s
 // footer slot is the same height either way, so tiles never change size).
 // The info button opens the food's Nutrition Facts: a mouse hover previews
 // it, a click (or tap, or Enter) opens it as a dismissable popover.
-function TrayTile({ food, onPlate, onAdd, onChange, onInfo, onInfoHover, onInfoLeave }) {
+// Testing build (user, 2026-12-16): a food whose icon isn't drawn yet is
+// shown but disabled, with "Coming soon" in place of "+ Add", so testers
+// never see placeholder art on the plate. It enables itself as soon as
+// build.mjs adds the food to FOOD_ICONS.
+export const isComingSoon = (food) => !FOOD_ICONS[food.id];
+
+function TrayTile({ food, onPlate, hovered, onAdd, onChange, onInfo, onInfoHover, onInfoLeave }) {
   const bodyRef = useRef(null);
+  const comingSoon = isComingSoon(food);
   // The serving label: one serving's size, or once the food is on the
   // plate, the amount that's there ("½ medium ear"), in the active color.
   const serving = servingAmount(food.servingSize, onPlate || 1);
@@ -70,19 +82,24 @@ function TrayTile({ food, onPlate, onAdd, onChange, onInfo, onInfoHover, onInfoL
         borderRadius: '12px',
         border: onPlate ? '2px solid' : '1px solid',
         borderColor: onPlate ? 'primary.main' : 'divider',
-        bgcolor: onPlate ? spiceTokens.orange[10] : 'common.white',
+        bgcolor: onPlate && hovered ? ON_PLATE_HOVER_BG : comingSoon ? spiceTokens.neutralA[25] : 'common.white',
+        transition: 'border-color 150ms ease, background-color 150ms ease',
         // Keep the tile the same size whether its border is 1 or 2px.
         m: onPlate ? 0 : '1px',
         overflow: 'hidden',
-        transition: 'border-color 150ms ease',
-        '&:hover': { borderColor: 'primary.main' },
+        '&:hover': comingSoon ? {} : { borderColor: 'primary.main' },
       }}
     >
       <ButtonBase
         ref={bodyRef}
+        disabled={comingSoon}
         onClick={() => onAdd(food.id)}
-        aria-label={`Add ${food.name}, ${servingAmount(food.servingSize)} per serving${onPlate ? `. ${serving} (${servingsLabel(onPlate)}) on plate` : ''}`}
+        aria-label={comingSoon
+          ? `${food.name}: coming soon`
+          : `Add ${food.name}, ${servingAmount(food.servingSize)} per serving${onPlate ? `. ${serving} (${servingsLabel(onPlate)}) on plate` : ''}`}
         sx={{
+          // Faded and desaturated, the usual "unavailable" look.
+          ...(comingSoon && { opacity: 0.55, filter: 'grayscale(1)' }),
           flex: 1,
           flexDirection: 'column',
           justifyContent: 'flex-start',
@@ -110,9 +127,14 @@ function TrayTile({ food, onPlate, onAdd, onChange, onInfo, onInfoHover, onInfoL
         >
           {serving}
         </Typography>
-        {!onPlate && (
+        {!onPlate && !comingSoon && (
           <Box aria-hidden sx={{ height: 32, display: 'flex', alignItems: 'center', gap: 0.25, color: 'primary.main', fontSize: '0.8125rem', fontWeight: 500 }}>
             <AddIcon sx={{ fontSize: 16 }} /> Add
+          </Box>
+        )}
+        {comingSoon && (
+          <Box aria-hidden sx={{ height: 32, display: 'flex', alignItems: 'center', color: 'text.secondary', fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+            Coming soon
           </Box>
         )}
       </ButtonBase>
@@ -138,6 +160,7 @@ function TrayTile({ food, onPlate, onAdd, onChange, onInfo, onInfoHover, onInfoL
           </IconButton>
         </Box>
       )}
+      {!comingSoon && (
       <IconButton
         size="small"
         aria-label={`Nutrition facts for ${food.name}`}
@@ -150,6 +173,7 @@ function TrayTile({ food, onPlate, onAdd, onChange, onInfo, onInfoHover, onInfoL
       >
         <InfoOutlinedIcon sx={{ fontSize: 18 }} />
       </IconButton>
+      )}
     </Box>
   );
 }
@@ -229,7 +253,10 @@ function EmptyPlateState({ onBrowse }) {
 // `categories` are the current level's. "On my plate" shows the same tray
 // tiles (same steppers, same info button) for just the foods on the plate,
 // in the order they were added, so the two views always agree.
-export default function FoodTray({ plate, onAdd, onChange, foods: allFoods, categories }) {
+// `hoverId` / `onHover(id | null)`: the food hovered or focused, here or on
+// the plate. A card on the plate shows it with a darker background, and
+// the plate outlines that food (PlateView's `highlightId`).
+export default function FoodTray({ plate, onAdd, onChange, foods: allFoods, categories, hoverId = null, onHover = () => {} }) {
   const [category, setCategory] = useState('all');
   const [view, setView] = useState('all'); // 'all' | 'plate'
   const [info, setInfo] = useState(null); // clicked: { food, anchor }
@@ -243,10 +270,14 @@ export default function FoodTray({ plate, onAdd, onChange, foods: allFoods, cate
     closeTimer.current = setTimeout(() => setPeek(null), 150);
   };
   useEffect(() => cancelClose, []);
+  // Switching tabs unmounts the hovered card without a mouseleave.
+  useEffect(() => { onHover(null); }, [view, category, onHover]);
   const onPlateIds = Object.keys(plate).filter((id) => plate[id] > 0);
   const foods = view === 'plate'
     ? onPlateIds.map((id) => allFoods.find((f) => f.id === id)).filter(Boolean)
-    : category === 'all' ? allFoods : allFoods.filter((f) => f.category === category);
+    : (category === 'all' ? allFoods : allFoods.filter((f) => f.category === category))
+      // Coming-soon foods go after the playable ones (a stable sort keeps each group's order).
+      .slice().sort((a, b) => isComingSoon(a) - isComingSoon(b));
   const chips = [{ id: 'all', label: 'All' }, ...categories];
   const VIEWS = [['all', 'Food options'], ['plate', `On my plate${onPlateIds.length ? ` (${onPlateIds.length})` : ''}`]];
   // The tray keeps one height across both tabs (user, 2026-12-15): the body
@@ -316,8 +347,16 @@ export default function FoodTray({ plate, onAdd, onChange, foods: allFoods, cate
       {view === 'plate' && foods.length === 0 && <EmptyPlateState onBrowse={() => setView('all')} />}
       <Box role="list" aria-label={view === 'plate' ? 'Foods on my plate' : 'Foods'} sx={{ ...scrollRowSx, gap: 1.25, pb: 0.75, ...(foods.length === 0 && { display: 'none' }) }}>
         {foods.map((f) => (
-          <Box role="listitem" key={f.id} sx={{ display: 'flex' }}>
-            <TrayTile food={f} onPlate={plate[f.id] || 0} onAdd={onAdd} onChange={onChange} onInfo={(food, anchor) => {
+          <Box
+            role="listitem"
+            key={f.id}
+            sx={{ display: 'flex' }}
+            onMouseEnter={() => onHover(f.id)}
+            onMouseLeave={() => onHover(null)}
+            onFocus={() => onHover(f.id)}
+            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) onHover(null); }}
+          >
+            <TrayTile food={f} onPlate={plate[f.id] || 0} hovered={hoverId === f.id} onAdd={onAdd} onChange={onChange} onInfo={(food, anchor) => {
                 cancelClose();
                 setPeek(null);
                 setInfo({ food, anchor });

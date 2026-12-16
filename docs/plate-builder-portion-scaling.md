@@ -1,6 +1,6 @@
 # Plate Builder: how portions grow and where they sit (plan, 2026-12-15)
 
-**Status (2026-12-15, end of day):** built. Every drawn plate food (72) has its own drawing at each serving amount (rules in §3b, from the user's review). Layout, zones, ½ steps and hosts are live.
+**Status (2026-12-15, end of day):** built, committed and deployed (live at `#/lab/plate-builder`). Every drawn plate food (72) has its own drawing at each serving amount (rules in §3b, from the user's review). Layout, zones, ½ steps and hosts are live.
 
 User decisions: plate-method zones sized to the plate's contents; a cap of 4 drawn servings with a ×N badge past it; bowls on the plate; "main event" items; ½-step foods start at ½. The ½-step list took the default.
 

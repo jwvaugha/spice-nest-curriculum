@@ -469,3 +469,65 @@ The user noticed that baby carrots ("about 8") showed 4–5 carrots and that bac
   - The tray body is measured in Food options (filter chips + tile row, via a ResizeObserver) and that height is held in On my plate, so switching tabs never resizes the tray: 308 px in all three states at 1400 and 900.
   - The empty On my plate view (`EmptyPlateState`) is a dashed slot filling that space: a small empty-plate mark, "Your plate is empty", one line of help and a "Browse food options" button that switches back.
 - Verified: no story text on the page; tab labels; constant tray height; "Browse food options" switches tabs; the brief reopens and returns with the plate intact; no overflow; no errors.
+
+## 2026-12-15 — Committed and deployed
+
+- **Commits:**
+  - `3abc3ce`: all the Plate Builder work above, plus the Spice Explorer lab page, the Home/theme changes and docs.
+  - `440e8c2`: the 34 Spice Explorer photos, which are the Figma card photos (see 2026-11-16).
+- **Pushes:** `origin` main, and `ncsa` `nest-curriculum-frontend`.
+- **Deploy:** `npm run deploy`. Verified on the live URL with a hard reload:
+  - Plate Builder: played through to the game; the brief, the disclaimer, the info button and the "Food options" tab all work.
+  - Spice Explorer: all 34 photos load.
+  - Home: loads.
+  - No console errors and no failed requests on any of the three.
+- Left uncommitted: three stray test screenshots in `src/plate-builder/` (`g7-1400.png`, `g7-900.png`, `g8.png`).
+
+## 2026-12-16 — Plate Builder buttoned up for testing
+
+- **Coming-soon foods:** any Level 1 food without a drawn icon (`!FOOD_ICONS[id]`, `isComingSoon` in `FoodTray.jsx`) shows as a disabled tile. It's faded and greyscale, with no info button and "Coming soon" in place of "+ Add", and it sorts after the playable foods. There are 15 today: the 13 South Asian foods plus chickpeas and okra, which also had only placeholder art. A tile enables itself once `build.mjs` generates its icon, with no other change needed.
+- **Intro:** removed the "Test build · Content under review" box (`ReviewFlag`).
+- **Back link:** `DashboardBackLink` takes `disabled`. The strip keeps its height, but "NEST Home" becomes greyed, non-link text. The lab page passes it, because Home has no way back to the game. The header (logo, Dashboard) and the Module 1 sidebar rows still navigate away.
+- Verified in headless Chrome at 1400px: 15 disabled tiles, the back link is a `span` and clicking it stays on the page, no review box, no console errors. Not deployed.
+
+## 2026-12-16 — Challenge brief foreshadows the targets panel
+
+- The user asked for the brief to look more like what the player will read in the game. Each target now shows its goal in the game's `GoalPill` with the same "Goal …" wording. The pill has a new `large` size for the brief.
+- Proportion is the game's tinted card. It has a stacked bar in the game's `PART_COLOR`s and a legend of swatches plus goal pills. The bar shows each range's midpoint scaled to 100%, as a picture of a balanced split. It has no numbers on it, since the goals are ranges.
+- `GoalPill` and `PART_COLOR` are now exported from `TargetsWindow.jsx`, so the brief and the panel can't drift apart.
+- Verified at 1400 and 820px: no console errors.
+- **Follow-up, same day ("Goal" was ambiguous and redundant):**
+  - The brief's pills now hold only the range ("450–700 kcal").
+  - The targets panel's pills read "Aim for …", in both the meters and the Proportion legend. The status words ("Goal met / Add more / Too much") are unchanged.
+  - `GoalPill` now takes `size` (`small` / `medium` / `large`) instead of `large`.
+  - The brief's Proportion card is condensed. Its legend is one row of three columns (a swatch and name, with a medium range pill under them) instead of three stacked rows, and the bar is 16px. The card dropped from about 210px to about 140px.
+  - Verified at 1400 and 700px: no overflow, no errors.
+- **Later tweaks, same day:**
+  - A `Divider` between Sodium and Proportion inside the targets container (one tried between the paragraph and "Your targets" was removed).
+  - The targets (heading included) sit in an Orange/25 tinted container.
+  - The Proportion section lost its own card.
+  - Its legend is a left-aligned flex row with 16px gaps, and its pills use the same tint as the other brief pills.
+
+## 2026-12-16 — Challenge brief narrative text
+
+- Each Level 1 brief now has a small `context` line under the title and a larger one-sentence `callToAction` above the targets container. Both fields are in `LEVEL_1_SCENARIOS`.
+- The user approved the text in the Claude doc "Plate Builder challenge briefs: proposed narrative text" (https://claude.ai/artifact/7xATsLHM4eptpSMDrQ2Grs).
+- The personas (Priya, Sam, Dana) and their day details are new story writing, not from the scenario doc. No health claims were added. The calls to action are the doc's Goal sentences, lightly trimmed.
+- The scenario doc's `character` and `goal` stay as the verbatim source. They're no longer shown in the brief.
+- Per the user, the names appear in the brief only.
+- Follow-up, same day: the user dropped the call-to-action sentences because all three read alike. The brief shows only the context line under the title, then the targets.
+- No single-word last line in the brief's context: `noOrphan()` joins the last two words with a no-break space. `textWrap: pretty` alone wasn't enough, because the user still saw an orphan (most likely a browser without support). Verified with pretty wrapping turned off at 10 widths from 1500 to 700px.
+
+## 2026-12-16 — Plate hover outlines
+
+- **Contour outline:** hovering or focusing a food on the plate (or a drink in the caddy) outlines the art's own contour, not a box (the user rejected a box outline).
+  - **Placement:** the line stands about 4px off the art's edge and is about 2.5px thick. It sits **above every other food**, even where the hovered food is partly covered. A non-interactive overlay layer, on top of all the groups, redraws the hovered group's art through an SVG filter (`RingFilter` in `PlateView.jsx`) that keeps only a ring.
+  - **Rejected methods:** CSS `drop-shadow` stacks were drawn under neighbouring foods and gave no gap. `feMorphology` stair-steps diagonals (square kernel). A hard `discrete` alpha cut was jagged. A plain alpha dilation traced the rice mound's grainy edge.
+  - **How the filter works now:** it blurs the shape and cuts it softly to smooth the art, then blurs again (σ 4) and cuts at two alpha levels to get round, crisp outer and inner edges, then keeps the band between them. The math is in the code comment.
+- **One shared hover:** `PlateBuilderGame` keeps `hoverId`, the food hovered or focused either on the plate or on any tray card, in both tabs.
+  - The plate outlines that food (`highlightId`).
+  - Its tray card, if the food is on the plate, takes a slightly darker background (`#fcf2ea`) only while hovered. Otherwise on-plate cards are white with the orange border.
+  - Switching tab or filter clears it.
+- Verified at 1400px, both directions plus leaving; no errors.
+- **Outline jump fix:** the overlay is keyed on the food id. One shared element had inherited the groups' 220ms `MOVE` transition, so moving between foods slid the outline from one to the other. Verified: 30ms after switching, the outline is already on the new food.
+- **Action row:** removed the "N servings on your plate" text next to the submit button, and the buttons now read "Submit Plate", "Clear Plate" and "Undo Clear" (user, 2026-12-16).

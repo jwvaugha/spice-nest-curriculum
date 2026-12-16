@@ -189,12 +189,19 @@ export const LEVEL_1_CATEGORIES = [
 // notes; sodium is "less than" (strict). Sugar and fiber aren't scored.
 // The gram targets (carbs/protein/fat) are DERIVED below, not in the doc.
 // `art` is a placeholder tile choice for the intro card, not from the doc.
+// `context` is the challenge brief's text, approved by the user
+// (2026-12-16) in the "Plate Builder challenge briefs" doc
+// (https://claude.ai/artifact/7xATsLHM4eptpSMDrQ2Grs). It's new story
+// writing (the names and day details are NOT from the scenario doc) and
+// appears in the brief only. `character` and `goal` stay as the doc's
+// verbatim source.
 const LEVEL_1_SCENARIOS = [
   {
     id: 'office-lunch',
     name: 'Office Worker Lunch Rush',
     character: '30-year-old office worker',
     goal: 'Build a balanced lunch that provides enough energy for the afternoon while keeping calories and sodium within the targets.',
+    context: 'Priya is 30 and works at a desk. She has a quick lunch break and a long afternoon ahead, so this meal needs to keep her going until dinner.',
     tip: 'Combining carbohydrate-rich foods with protein and healthy fats can help create a satisfying meal. Whole grains, vegetables, and fruits can all contribute carbohydrates, along with other important nutrients.',
     takeaway: 'A balanced meal can include all three major macronutrients. Carbohydrates provide energy, protein supports tissue maintenance and repair, and fats support essential bodily functions.',
     targets: {
@@ -211,6 +218,7 @@ const LEVEL_1_SCENARIOS = [
     name: 'Energizing Breakfast',
     character: '25-year-old college student preparing for a busy morning',
     goal: 'Build a nutritious breakfast that provides energy and a balance of carbohydrates, protein, and fats.',
+    context: 'Sam is a 25-year-old college student with an early class and a packed morning. Breakfast is what gets the day started.',
     tip: 'Breakfast foods such as oatmeal, whole-grain toast, eggs, yogurt, nuts, and fruit provide different combinations of macronutrients. Choosing a variety of foods can help create a more balanced meal.',
     takeaway: 'A nutritious breakfast does not have to consist of any particular type of food. Different combinations of ingredients can provide energy and important nutrients to support daily activities.',
     targets: {
@@ -227,6 +235,7 @@ const LEVEL_1_SCENARIOS = [
     name: 'Balanced Dinner After a Busy Day',
     character: '40-year-old adult preparing dinner after work',
     goal: 'Build a satisfying evening meal that includes a balanced distribution of macronutrients while keeping sodium within the target.',
+    context: 'Dana is 40 and just got home after a full day at work. Dinner is the last real meal of the day, so it should be satisfying.',
     tip: 'Foods such as rice, potatoes, lentils, beans, vegetables, fish, and lean meats can be combined in many ways to create a balanced dinner. Carbohydrates are not limited to grains—fruits, vegetables, beans, and dairy products can also contribute carbohydrates.',
     takeaway: 'Balanced meals can be created using many different foods and cuisines. The overall combination of nutrients matters more than following one specific meal or recipe.',
     targets: {
